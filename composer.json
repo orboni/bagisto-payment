@@ -1,0 +1,50 @@
+{
+    "name": "orboni/bagisto-payment",
+    "description": "Crypto payments for Bagisto through Orboni: USDT, USDC, Bitcoin, Ethereum and more, paid straight to your own wallets on Orboni's payment page.",
+    "type": "library",
+    "keywords": [
+        "bagisto",
+        "laravel",
+        "ecommerce",
+        "payment-gateway",
+        "payment-method",
+        "orboni",
+        "crypto",
+        "usdt",
+        "usdc",
+        "bitcoin"
+    ],
+    "homepage": "https://orboni.com/docs/bagisto",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Orboni",
+            "email": "support@orboni.com",
+            "homepage": "https://orboni.com"
+        }
+    ],
+    "support": {
+        "email": "support@orboni.com",
+        "issues": "https://github.com/orboni/bagisto-payment/issues",
+        "source": "https://github.com/orboni/bagisto-payment",
+        "docs": "https://orboni.com/docs/bagisto"
+    },
+    "require": {
+        "php": "^8.2",
+        "illuminate/support": "^13.0",
+        "orboni/orboni-php": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Orboni\\Bagisto\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Orboni\\Bagisto\\Providers\\OrboniServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "stable"
+}
