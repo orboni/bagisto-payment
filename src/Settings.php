@@ -2,7 +2,10 @@
 
 namespace Orboni\Bagisto;
 
+use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Support\Facades\Crypt;
 use Orboni\OrboniClient;
+use Webkul\Checkout\Cart;
 
 /**
  * The method's settings as the store saved them, and the Orboni client made
@@ -10,7 +13,10 @@ use Orboni\OrboniClient;
  */
 class Settings
 {
-    public const VERSION = '1.0.0';
+    public const VERSION = '1.0.1';
+
+    /** The first Bagisto with what {@see self::supported()} asks for. */
+    public const BAGISTO_MIN = '2.5.1';
 
     public const SECRET_KEY = '/^sk_(live|test)_[A-Za-z0-9]+$/';
 
@@ -23,19 +29,40 @@ class Settings
         return core()->getConfigData('sales.payment_methods.orboni.'.$field);
     }
 
+    /** Whether this Bagisto has the cart's sign-in rule and the Buy Now carts the checkout needs (2.5.0 has neither). */
+    public static function supported(): bool
+    {
+        return method_exists(Cart::class, 'requiresSignInToCheckout') && method_exists(Cart::class, 'buyNowToken');
+    }
+
     /** The saved secret key, or '' while there is none (or it is not one). */
     public static function secretKey(): string
     {
-        $key = trim((string) self::get('secret_key'));
-
-        return preg_match(self::SECRET_KEY, $key) === 1 ? $key : '';
+        return self::secret('secret_key', self::SECRET_KEY);
     }
 
     public static function webhookSecret(): string
     {
-        $secret = trim((string) self::get('webhook_secret'));
+        return self::secret('webhook_secret', self::WEBHOOK_SECRET);
+    }
 
-        return preg_match(self::WEBHOOK_SECRET, $secret) === 1 ? $secret : '';
+    /**
+     * Kept encrypted with the app's key; version 1.0.0 saved it as it was,
+     * and such a value still works. One encrypted with a key the app no
+     * longer has reads as none, so the settings ask for it again.
+     */
+    protected static function secret(string $field, string $pattern): string
+    {
+        $value = trim((string) self::get($field));
+        if ($value !== '' && preg_match($pattern, $value) !== 1) {
+            try {
+                $value = Crypt::decryptString($value);
+            } catch (DecryptException) {
+                return '';
+            }
+        }
+
+        return preg_match($pattern, $value) === 1 ? $value : '';
     }
 
     /** Hours an order stays Pending Payment after its payment page ran out unpaid; 0 keeps it. */
@@ -56,12 +83,18 @@ class Settings
         return substr(hash_hmac('sha256', 'orboni-bagisto-site', (string) config('app.key')), 0, 24);
     }
 
-    public static function client(?string $secret = null): OrboniClient
+    public static function client(): OrboniClient
+    {
+        return app(OrboniClient::class);
+    }
+
+    /** What the container makes for {@see self::client()}. */
+    public static function makeClient(): OrboniClient
     {
         // Another Orboni only for trying the package out (ORBONI_API_URL in the environment or .env).
         $base = $_SERVER['ORBONI_API_URL'] ?? $_ENV['ORBONI_API_URL'] ?? getenv('ORBONI_API_URL');
         $config = is_string($base) && $base !== '' ? ['base_url' => rtrim($base, '/').(str_ends_with(rtrim($base, '/'), '/v1') ? '' : '/v1')] : [];
 
-        return new OrboniClient($secret ?? self::secretKey(), $config);
+        return new OrboniClient(self::secretKey(), $config);
     }
 }

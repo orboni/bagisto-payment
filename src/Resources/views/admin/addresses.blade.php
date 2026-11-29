@@ -1,3 +1,9 @@
+@unless (\Orboni\Bagisto\Settings::supported())
+    <p class="mb-4 text-sm font-medium text-red-600">
+        @lang('orboni::app.admin.unsupported', ['needed' => \Orboni\Bagisto\Settings::BAGISTO_MIN, 'version' => core()->version()])
+    </p>
+@endunless
+
 <div class="mb-4">
     <p class="mb-1.5 text-xs font-medium text-gray-800 dark:text-white">
         @lang('orboni::app.admin.webhook-address')

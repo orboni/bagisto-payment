@@ -21,7 +21,8 @@ class PaymentPage
     public function __construct(protected OrderSync $sync) {}
 
     /**
-     * The page's address.
+     * The page's address, or the order's return address when its payment is
+     * already in or on its way: nothing more is asked of the buyer.
      *
      * @throws OrboniException Orboni refused the page or could not be reached
      */
@@ -34,6 +35,9 @@ class PaymentPage
         if ((string) $row->session_id !== '') {
             try {
                 $session = $client->checkout->sessions->retrieve((string) $row->session_id)->toArray();
+                if (in_array($session['payment_status'] ?? '', ['processing', 'held', 'paid'], true)) {
+                    return route('orboni.return', ['order' => $order->id, 'token' => $row->token]);
+                }
                 if (($session['status'] ?? '') === 'open' && is_string($session['url'] ?? null)
                     && (int) ($session['amount_total'] ?? 0) === $amount
                     && (int) ($session['expires_at'] ?? 0) > time() + self::REUSE_MIN_SECONDS) {

@@ -9,8 +9,9 @@ use Orboni\Bagisto\Settings;
 use Webkul\Payment\Payment\Payment;
 
 /**
- * Crypto through Orboni at Bagisto's checkout: offered once a secret key is
- * saved and the cart is in a currency Orboni prices in. Placing the order
+ * Crypto through Orboni at Bagisto's checkout: offered on Bagisto 2.5.1 and
+ * later, once a secret key is saved and while the cart is in a currency
+ * Orboni prices in. Placing the order
  * goes to {@see OrboniController::redirect()},
  * which makes the order and sends the buyer to Orboni's payment page.
  */
@@ -26,7 +27,7 @@ class Orboni extends Payment
 
     public function isAvailable()
     {
-        if (! parent::isAvailable() || Settings::secretKey() === '') {
+        if (! parent::isAvailable() || ! Settings::supported() || Settings::secretKey() === '') {
             return false;
         }
 

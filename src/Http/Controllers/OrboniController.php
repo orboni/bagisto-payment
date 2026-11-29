@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Orboni\Bagisto\Currencies;
+use Orboni\Bagisto\Exceptions\CannotPlaceOrder;
 use Orboni\Bagisto\Models\OrboniPayment;
 use Orboni\Bagisto\OrderSync;
 use Orboni\Bagisto\PaymentPage;
@@ -24,9 +25,11 @@ use Webkul\CartRule\Exceptions\CouponUsageLimitExceededException;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Checkout\Repositories\CartRepository;
 use Webkul\Sales\Contracts\Order as OrderContract;
+use Webkul\Sales\Exceptions\InsufficientInventoryException;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Sales\Transformers\OrderResource;
+use Webkul\Shop\Http\Controllers\API\OnepageController;
 
 class OrboniController extends Controller
 {
@@ -45,7 +48,7 @@ class OrboniController extends Controller
      */
     public function redirect(): RedirectResponse
     {
-        if (Settings::secretKey() === '') {
+        if (! Settings::supported() || Settings::secretKey() === '') {
             return $this->toCart(trans('orboni::app.errors.unavailable'));
         }
 
@@ -59,10 +62,14 @@ class OrboniController extends Controller
         if ($cart->payment?->method !== 'orboni' || Cart::hasError()) {
             return redirect()->route('shop.checkout.onepage.index', request()->only('buy_now'));
         }
+        if ($cart->is_buy_now && ($order = $this->orderedFrom($cart)) && $order->status !== Order::STATUS_PENDING_PAYMENT) {
+            // A Buy Now cart stays usable after its order, and makes one only.
+            return $order->status === Order::STATUS_CANCELED ? $this->afterCancel($order) : $this->toConfirmation($order);
+        }
 
         try {
             // A second press while the first is still on its way gets the same order.
-            [$order, $row] = Cache::lock('orboni.cart.'.$cart->id, 30)->block(10, fn () => $this->placeOrder($cart));
+            [$order, $row] = Cache::lock('orboni.cart.'.$cart->id, OrderSync::LOCK_SECONDS)->block(10, fn () => $this->placeOrder($cart));
         } catch (LockTimeoutException) {
             return $this->toCart(trans('orboni::app.errors.busy'));
         } catch (CouponUsageLimitExceededException) {
@@ -70,8 +77,17 @@ class OrboniController extends Controller
             Cart::collectTotals();
 
             return $this->toCheckout(trans('shop::app.checkout.coupon.usage-limit-exceeded'));
-        } catch (\RuntimeException $e) {
+        } catch (CannotPlaceOrder|InsufficientInventoryException $e) {
             return $this->toCheckout($e->getMessage());
+        } catch (\Throwable $e) {
+            report($e);
+
+            return $this->toCheckout(trans('orboni::app.errors.unavailable'));
+        }
+
+        if ($row->isPaid()) {
+            // Paid already, even when its invoice still waits to be made.
+            return $this->toConfirmation($order);
         }
 
         try {
@@ -94,21 +110,26 @@ class OrboniController extends Controller
      */
     protected function placeOrder(object $cart): array
     {
-        if ($order = $this->orders->findOneWhere(['cart_id' => $cart->id])) {
-            $row = OrboniPayment::query()->where('order_id', $order->id)->first();
-            if ($row && $order->status === Order::STATUS_PENDING_PAYMENT) {
-                return [$order, $row];
-            }
+        // Asked for first: a store that has not run the package's migrations fails here, before it has an order.
+        $row = OrboniPayment::query()
+            ->whereIn('order_id', Order::query()->select('id')->where('cart_id', $cart->id)->where('status', Order::STATUS_PENDING_PAYMENT))
+            ->latest('id')->first();
+        if ($row) {
+            return [$this->orders->find($row->order_id), $row];
         }
 
         Cart::collectTotals();
         $cart = Cart::getCart();
+        if (! $cart) {
+            throw new CannotPlaceOrder(trans('orboni::app.errors.unavailable'));
+        }
         if (! Currencies::supports((string) $cart->cart_currency_code)) {
-            throw new \RuntimeException(trans('orboni::app.errors.currency', ['currency' => $cart->cart_currency_code]));
+            throw new CannotPlaceOrder(trans('orboni::app.errors.currency', ['currency' => $cart->cart_currency_code]));
         }
         if (strtoupper((string) $cart->cart_currency_code) === 'USD' && Currencies::minor($cart->grand_total, 'USD') < Currencies::MIN_USD_CENTS) {
-            throw new \RuntimeException(trans('orboni::app.errors.minimum'));
+            throw new CannotPlaceOrder(trans('orboni::app.errors.minimum'));
         }
+        $this->validateAsBagisto();
 
         $order = $this->orders->create((new OrderResource($cart))->jsonSerialize());
         $this->orders->updateOrderStatus($order, Order::STATUS_PENDING_PAYMENT);
@@ -122,6 +143,29 @@ class OrboniController extends Controller
         ]);
 
         return [$this->orders->find($order->id), $row];
+    }
+
+    /**
+     * The checks Bagisto's own "Place order" makes: the buyer's account, the
+     * minimum order, the addresses, the shipping method, and the payment
+     * method still offered, which one turned off in the settings is not.
+     */
+    protected function validateAsBagisto(): void
+    {
+        try {
+            app(OnepageController::class)->validateOrder();
+        } catch (\Exception $e) {
+            // Its own sentences for the buyer are plain exceptions; anything else is a failure.
+            throw $e::class === \Exception::class ? new CannotPlaceOrder($e->getMessage(), previous: $e) : $e;
+        }
+    }
+
+    /** The last order made from a cart. */
+    protected function orderedFrom(object $cart): ?OrderContract
+    {
+        $id = Order::query()->where('cart_id', $cart->id)->max('id');
+
+        return $id ? $this->orders->find($id) : null;
     }
 
     /**
@@ -139,11 +183,16 @@ class OrboniController extends Controller
 
         $session = $this->readCurrent($row);
         if ($session !== null) {
-            $this->sync->applyLocked($model->id, $session);
+            try {
+                $this->sync->applyLocked($model->id, $session);
+            } catch (\Throwable $e) {
+                // The buyer has done their part; the webhook or the scheduled check does the rest.
+                $this->sync->failed($model->id, $e);
+            }
         }
         $row->refresh();
 
-        if ($row->isPaid() || in_array($session['payment_status'] ?? '', ['processing', 'held', 'partially_paid'], true)) {
+        if ($row->isPaid() || in_array($session['payment_status'] ?? '', ['paid', 'processing', 'held', 'partially_paid'], true)) {
             return $this->toConfirmation($model);
         }
         if (($session['status'] ?? '') === 'open' && is_string($session['url'] ?? null)) {
@@ -167,7 +216,7 @@ class OrboniController extends Controller
         }
 
         $session = null;
-        if ((string) $row->session_id !== '' && ! $row->isPaid()) {
+        if ((string) $row->session_id !== '' && ! $row->isPaid() && Settings::secretKey() !== '') {
             try {
                 $session = Settings::client()->checkout->sessions->expire((string) $row->session_id)->toArray();
             } catch (OrboniException $e) {
@@ -176,30 +225,29 @@ class OrboniController extends Controller
             }
         }
 
-        $cancelled = $session !== null && $this->sync->locked($model->id, function (OrboniPayment $row, OrderContract $order) use ($session) {
-            if ($this->sync->cancelUnpaid($row, $order, $session, trans('orboni::app.notes.cancelled-by-buyer'))) {
-                return true;
+        if ($session !== null) {
+            try {
+                $this->sync->locked($model->id, function (OrboniPayment $row, OrderContract $order) use ($session) {
+                    if (! $this->sync->cancelUnpaid($row, $order, $session, trans('orboni::app.notes.cancelled-by-buyer'))) {
+                        $this->sync->apply($row, $order, $session);
+                    }
+                });
+            } catch (\Throwable $e) {
+                $this->sync->failed($model->id, $e);
             }
-            $this->sync->apply($row, $order, $session);
-
-            return false;
-        });
-
-        $model = $this->orders->find($model->id);
-        if ($cancelled || $model->status === Order::STATUS_CANCELED) {
-            $this->restoreCart($model);
-
-            return $this->toCheckout(trans('orboni::app.errors.cancelled'));
         }
 
-        return $this->toConfirmation($model);
+        $model = $this->orders->find($model->id);
+
+        return $model->status === Order::STATUS_CANCELED ? $this->afterCancel($model) : $this->toConfirmation($model);
     }
 
     /**
      * Orboni's events about this store's payment pages. The event is only a
      * nudge: the session is read back with the secret key before anything
      * changes. 200 for what is not ours, 401 for a bad signature, 503 to be
-     * sent again.
+     * sent again: Orboni could not be reached, the order is busy, or
+     * something failed half way through it.
      */
     public function webhook(Request $request): JsonResponse
     {
@@ -245,7 +293,13 @@ class OrboniController extends Controller
             return response()->json(['result' => 'retry_later'], $status >= 500 || $status === 429 ? 503 : 200);
         }
 
-        $taken = $this->sync->applyLocked($row->order_id, $session, $type, (string) ($event['id'] ?? ''));
+        try {
+            $taken = $this->sync->applyLocked($row->order_id, $session, $type, (string) ($event['id'] ?? ''));
+        } catch (\Throwable $e) {
+            $this->sync->failed($row->order_id, $e);
+
+            return response()->json(['result' => 'retry_later'], 503);
+        }
         if ($taken === null) {
             return response()->json(['result' => 'busy'], 503);
         }
@@ -283,7 +337,7 @@ class OrboniController extends Controller
      */
     protected function readCurrent(OrboniPayment $row): ?array
     {
-        if ((string) $row->session_id === '') {
+        if ((string) $row->session_id === '' || Settings::secretKey() === '') {
             return null;
         }
 
@@ -299,13 +353,21 @@ class OrboniController extends Controller
     /** An order nothing was asked for yet: cancelled, and its cart active again. */
     protected function giveBack(OrderContract $order, OrboniPayment $row, string $comment): void
     {
-        $row->finished = true;
-        $row->save();
         if ($order->canCancel()) {
             $this->orders->cancel($order);
             $this->sync->comment($order, $comment);
         }
+        $row->finished = true;
+        $row->save();
         $this->restoreCart($order);
+    }
+
+    /** A cancelled order's buyer, back at checkout with what was in it. */
+    protected function afterCancel(OrderContract $order): RedirectResponse
+    {
+        $this->restoreCart($order);
+
+        return $this->toCheckout(trans('orboni::app.errors.cancelled'));
     }
 
     /**
@@ -315,7 +377,12 @@ class OrboniController extends Controller
     protected function restoreCart(OrderContract $order): void
     {
         $cart = $order->cart_id ? $this->carts->find($order->cart_id) : null;
-        if (! $cart || $cart->is_active || $cart->is_buy_now) {
+        if (! $cart || $cart->is_active) {
+            return;
+        }
+        if ($cart->is_buy_now) {
+            $this->restoreBuyNow($order, $cart);
+
             return;
         }
         if ($cart->customer_id && $this->carts->findOneWhere(['customer_id' => $cart->customer_id, 'is_active' => 1])) {
@@ -326,6 +393,55 @@ class OrboniController extends Controller
         }
 
         Cart::activateCart($cart->id);
+    }
+
+    /**
+     * A Buy Now cart makes one order only, so the buyer whose cart it was
+     * gets its items in a new one, as if they pressed Buy Now again (Bagisto
+     * keeps them in the basket as well). The same one for every press of the
+     * order's cancel link.
+     */
+    protected function restoreBuyNow(OrderContract $order, object $cart): void
+    {
+        $key = 'orboni.buy_now.'.$order->id;
+        $made = (int) session($key);
+        if ($made > 0) {
+            if (! $this->orderedFrom((object) ['id' => $made])) {
+                Cart::useBuyNowCart($made);
+            }
+
+            return;
+        }
+        if (! Cart::useBuyNowCart($cart->id)) {
+            return;
+        }
+
+        Cart::initCart();
+        $new = null;
+        try {
+            foreach ($cart->items as $item) {
+                $data = array_merge($item->additional ?? [], ['quantity' => $item->quantity]);
+                if ($new === null) {
+                    $new = Cart::createBuyNowCart($item->product, $data);
+                    session()->put($key, $new->id);
+
+                    continue;
+                }
+
+                // A grouped product's others: each in the basket and in the new cart, as the first is.
+                Cart::addProduct($item->product, $data);
+                Cart::useBuyNowCart($new->id);
+                Cart::addProduct($item->product, $data);
+                Cart::initCart();
+            }
+        } catch (\Exception $e) {
+            // Sold out or taken off sale meanwhile.
+            Log::info(sprintf('Orboni: order %s: not everything bought with Buy Now could be put back: %s', $order->increment_id, $e->getMessage()));
+        }
+
+        if ($new !== null) {
+            Cart::useBuyNowCart($new->id);
+        }
     }
 
     protected function toConfirmation(OrderContract $order): RedirectResponse
@@ -339,7 +455,12 @@ class OrboniController extends Controller
     {
         session()->flash('error', $message);
 
-        return redirect()->route(Cart::getCart() ? 'shop.checkout.onepage.index' : 'shop.checkout.cart.index');
+        $cart = Cart::getCart();
+        if (! $cart) {
+            return redirect()->route('shop.checkout.cart.index');
+        }
+
+        return redirect()->route('shop.checkout.onepage.index', $cart->is_buy_now ? ['buy_now' => Cart::buyNowToken($cart->id)] : []);
     }
 
     protected function toCart(string $message): RedirectResponse

@@ -16,6 +16,7 @@ return [
         'webhook-address-info' => 'Add it as an endpoint in the Orboni dashboard, under Developers → Webhooks, with the checkout.session.* events. Payments are also read back every ten minutes by Laravel’s scheduler (php artisan schedule:run in your cron), in case a webhook is lost.',
         'unpaid-hours' => 'Cancel unpaid orders after (hours)',
         'unpaid-hours-info' => 'An order whose payment page ran out with nothing paid is cancelled this many hours later, and its stock comes back. 0 keeps it Pending Payment for you to cancel.',
+        'unsupported' => 'Crypto is not offered at checkout: it needs Bagisto :needed or later, and this store runs :version.',
         'saved' => 'Saved — leave empty to keep it',
         'bad-secret-key' => 'This is not an Orboni secret key: it starts with sk_test_ or sk_live_.',
         'bad-webhook-secret' => 'This is not a webhook signing secret: it starts with whsec_.',
@@ -26,7 +27,7 @@ return [
         'busy' => 'Your order is being placed. Please wait a moment and try again.',
         'currency' => 'Crypto payment does not take :currency. Please choose another way to pay.',
         'minimum' => 'The order total is below the least a crypto payment can be (worth $1). Please choose another way to pay.',
-        'cancelled' => 'The crypto payment was cancelled and the order with it. Your cart is as it was: pay with crypto again, or choose another way to pay.',
+        'cancelled' => 'The crypto payment was cancelled and the order with it. Place the order again to pay with crypto, or choose another way to pay.',
     ],
 
     'notes' => [

@@ -1,6 +1,6 @@
 @php
-    $saved = trim((string) core()->getConfigData($field->getNameKey())) !== '';
     $isKey = $field->getName() === 'secret_key';
+    $saved = ($isKey ? \Orboni\Bagisto\Settings::secretKey() : \Orboni\Bagisto\Settings::webhookSecret()) !== '';
     $placeholder = $saved
         ? trans('orboni::app.admin.saved')
         : ($isKey ? 'sk_test_… / sk_live_…' : 'whsec_…');

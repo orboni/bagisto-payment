@@ -30,9 +30,12 @@
         "docs": "https://orboni.com/docs/bagisto"
     },
     "require": {
-        "php": "^8.2",
+        "php": "^8.4",
         "illuminate/support": "^13.0",
         "orboni/orboni-php": "^1.0"
+    },
+    "suggest": {
+        "bagisto/bagisto": "2.5.1 or a later 2.5 release; tested on 2.5.1 and 2.5.2. Not a requirement here: in a store Bagisto is the root package, which Composer gives no version."
     },
     "autoload": {
         "psr-4": {

@@ -4,8 +4,10 @@ namespace Orboni\Bagisto;
 
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Orboni\Bagisto\Models\OrboniPayment;
+use Webkul\Sales\Contracts\Invoice as InvoiceContract;
 use Webkul\Sales\Contracts\Order as OrderContract;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Repositories\InvoiceRepository;
@@ -27,13 +29,30 @@ use Webkul\Sales\Repositories\OrderTransactionRepository;
  *   settings' hours (the scheduled check), so a payment sent at the last
  *   minute still finds it;
  * - a paid order goes back to Pending Payment only when Orboni says money
- *   that paid it left the chain (`payment_reversed`).
+ *   that paid it left the chain: by its event (`payment_reversed`), or, when
+ *   that was lost, as the scheduled check reads the session.
+ *
+ * What was applied is written down last; only that the session paid the
+ * order is written first (`paid_session`), and `finished` once the invoice
+ * and the transaction are there. A step that fails throws, the webhook asks
+ * for the event again and the scheduled check reads the payment again: each
+ * does only what is still missing.
  */
 class OrderSync
 {
     public const REVERSED = 'checkout.session.payment_reversed';
 
     public const EXTRA = 'checkout.session.extra_received';
+
+    /** The `review_reason` of a payment whose money left the chain and that is not paid any more. */
+    public const REVIEW_REVERSED = 'reversed';
+
+    /**
+     * Seconds an order can be worked on alone: far longer than an invoice and
+     * its email take, or a second worker would make a second invoice. Over as
+     * soon as the work is, unless the worker was killed.
+     */
+    public const LOCK_SECONDS = 300;
 
     /** Webhook events remembered per order, so a retry or a replay adds nothing twice. */
     public const EVENTS_KEPT = 30;
@@ -56,7 +75,9 @@ class OrderSync
     /**
      * Runs `$work` with the order's row and the order read fresh, under a
      * lock on the order: the webhook and the buyer's return can land in the
-     * same second. Null when the order is busy or gone.
+     * same second. Null when the order is busy or gone. A database
+     * transaction the work left open is undone, so that whatever comes after
+     * it in the same process is kept.
      *
      * @template T
      *
@@ -66,11 +87,20 @@ class OrderSync
     public function locked(int $orderId, callable $work): mixed
     {
         try {
-            return Cache::lock('orboni.order.'.$orderId, 30)->block(5, function () use ($orderId, $work) {
+            return Cache::lock('orboni.order.'.$orderId, self::LOCK_SECONDS)->block(5, function () use ($orderId, $work) {
                 $row = OrboniPayment::query()->where('order_id', $orderId)->first();
                 $order = $this->orders->find($orderId);
+                $level = DB::transactionLevel();
 
-                return $row && $order ? $work($row, $order) : null;
+                try {
+                    return $row && $order ? $work($row, $order) : null;
+                } catch (\Throwable $e) {
+                    if (DB::transactionLevel() > $level) {
+                        DB::rollBack($level);
+                    }
+
+                    throw $e;
+                }
             });
         } catch (LockTimeoutException) {
             return null;
@@ -85,20 +115,25 @@ class OrderSync
     public function applyLocked(int $orderId, array $session, string $event = '', string $eventId = ''): ?bool
     {
         return $this->locked($orderId, function (OrboniPayment $row, OrderContract $order) use ($session, $event, $eventId) {
-            if ($eventId !== '') {
-                $events = $row->events ?? [];
-                if (in_array($eventId, $events, true)) {
-                    return false;
-                }
-                $events[] = $eventId;
-                $row->events = array_slice($events, -self::EVENTS_KEPT);
-                $row->save();
+            if ($eventId !== '' && in_array($eventId, $row->events ?? [], true)) {
+                return false;
             }
 
             $this->apply($row, $order, $session, $event);
 
+            if ($eventId !== '') {
+                $row->events = array_slice([...($row->events ?? []), $eventId], -self::EVENTS_KEPT);
+                $row->save();
+            }
+
             return true;
         });
+    }
+
+    /** What stopped an order half way, for the store's error log. */
+    public function failed(int $orderId, \Throwable $e): void
+    {
+        report(new \RuntimeException(sprintf('Orboni: the payment of order %d could not be applied; it is tried again.', $orderId), previous: $e));
     }
 
     /**
@@ -119,8 +154,9 @@ class OrderSync
 
     /**
      * @param  array<string, mixed>  $session
+     * @param  bool  $current  read while the order was locked: nothing newer can have been applied since
      */
-    public function apply(OrboniPayment $row, OrderContract $order, array $session, string $event = ''): void
+    public function apply(OrboniPayment $row, OrderContract $order, array $session, string $event = '', bool $current = false): void
     {
         $id = (string) ($session['id'] ?? '');
         if (! $this->belongs($row, $order, $session)) {
@@ -135,24 +171,38 @@ class OrderSync
         $paidHere = $status === 'complete' && $payment === 'paid';
 
         if ($row->isPaid()) {
-            $this->afterPaid($row, $order, $session, $event, $paidHere, $seen);
+            if ($paidHere && $row->paid_session === $id && ! $row->finished) {
+                // Something failed after it was known to be paid: what is missing is done now.
+                $this->complete($row, $order, $session);
+                $row->state = $seen;
+                $row->save();
+            }
+            $this->afterPaid($row, $order, $session, $event, $current, $paidHere, $seen);
 
             return;
         }
 
-        $previous = (string) $row->state;
-        if ($previous === $seen) {
+        if ((string) $row->state === $seen) {
             return;
         }
-        $row->state = $seen;
-        $row->save();
 
         if ($paidHere) {
             $this->complete($row, $order, $session);
-
-            return;
+        } else {
+            $this->waiting($row, $order, $session, $status, $payment);
         }
 
+        $row->state = $seen;
+        $row->save();
+    }
+
+    /**
+     * Not paid yet: a comment on where the payment stands.
+     *
+     * @param  array<string, mixed>  $session
+     */
+    protected function waiting(OrboniPayment $row, OrderContract $order, array $session, string $status, string $payment): void
+    {
         switch ($payment) {
             case 'processing':
                 $this->comment($order, trans('orboni::app.notes.processing'));
@@ -174,15 +224,15 @@ class OrderSync
         }
 
         // An older page of the order running out says nothing about the current one.
-        if ($payment === 'unpaid' && $id === $row->session_id) {
-            if ($status === 'expired') {
+        if ($payment === 'unpaid' && (string) $session['id'] === $row->session_id) {
+            // An order invoiced already is not cancelled: its money left the chain, and its comment says so.
+            if ($status === 'expired' && $order->canCancel()) {
                 $row->expired_unpaid_at ??= now();
-                $row->save();
                 $hours = Settings::unpaidHours();
                 $this->comment($order, $hours > 0
                     ? trans('orboni::app.notes.expired', ['hours' => $hours])
                     : trans('orboni::app.notes.expired-kept'));
-            } elseif ($status === 'open' && str_ends_with($previous, ':processing')) {
+            } elseif ($status === 'open' && str_ends_with((string) $row->state, ':processing')) {
                 $this->comment($order, trans('orboni::app.notes.dropped'));
             }
         }
@@ -191,6 +241,9 @@ class OrderSync
     /**
      * Paid in full: invoiced (Bagisto moves the order to Processing and sends
      * its invoice email), and the payment among the order's transactions.
+     * Done again after a failure, or once money that left the chain is back
+     * or another payment takes its place, it goes by the invoice the order
+     * has. The caller saves the row as finished.
      *
      * @param  array<string, mixed>  $session
      */
@@ -204,17 +257,16 @@ class OrderSync
         $note = $this->paidNote($session);
 
         if (in_array($order->status, [Order::STATUS_CANCELED, Order::STATUS_CLOSED], true)) {
+            $this->comment($order, trans('orboni::app.notes.paid-after-cancel', ['payment' => $note]));
+            Log::error(sprintf('Orboni: order %s was paid by session %s after it was %s.', $order->increment_id, $id, $order->status));
             // Kept, so that what Orboni says next about this money reads as after payment.
             $row->paid_session = $id;
             $row->finished = true;
-            $row->save();
-            $this->comment($order, trans('orboni::app.notes.paid-after-cancel', ['payment' => $note]));
-            Log::error(sprintf('Orboni: order %s was paid by session %s after it was %s.', $order->increment_id, $id, $order->status));
 
             return;
         }
 
-        if ($askedIn !== $currency || $asked < $due) {
+        if ($row->paid_session !== $id && ($askedIn !== $currency || $asked < $due)) {
             $this->comment($order, trans('orboni::app.notes.total-changed', [
                 'asked' => Currencies::format($asked, $askedIn),
                 'total' => Currencies::format($due, $currency),
@@ -224,51 +276,79 @@ class OrderSync
             return;
         }
 
+        // From here on the order counts as paid, and is taken back if the money leaves the chain.
         $row->paid_session = $id;
-        $row->finished = true;
+        $row->finished = false;
         $row->save();
 
-        $invoice = null;
         if ($order->canInvoice()) {
             $invoice = $this->invoices->create($this->invoiceData($order));
         } else {
-            $this->orders->updateOrderStatus($order, Order::STATUS_PROCESSING);
+            $invoice = $order->invoices()->latest('id')->first();
+            if ($order->status === Order::STATUS_PENDING_PAYMENT) {
+                // Processing, or Completed when it was shipped before its money left the chain.
+                $this->orders->updateOrderStatus($order);
+            }
         }
 
-        $this->transactions->create([
-            'transaction_id' => $id,
+        // A transaction belongs to an invoice; only an order that cannot have one (marked as fraud) has none.
+        if ($invoice) {
+            $this->record($order, $invoice, $session);
+        }
+
+        $this->comment($order, $note);
+        $row->finished = true;
+        Log::info(sprintf('Orboni: order %s paid by session %s.', $order->increment_id, $id));
+    }
+
+    /**
+     * The payment among the order's transactions: one for each session that
+     * paid it.
+     *
+     * @param  array<string, mixed>  $session
+     */
+    protected function record(OrderContract $order, InvoiceContract $invoice, array $session): void
+    {
+        $this->transactions->updateOrCreate([
+            'order_id' => $order->id,
+            'transaction_id' => (string) $session['id'],
+        ], [
             'status' => 'paid',
             'type' => 'orboni',
             'payment_method' => 'orboni',
-            'order_id' => $order->id,
-            'invoice_id' => $invoice?->id,
+            'invoice_id' => $invoice->id,
             'amount' => $order->base_grand_total,
             'data' => json_encode($this->details($session)),
         ]);
-
-        $this->comment($order, $note);
-        Log::info(sprintf('Orboni: order %s paid by session %s.', $order->increment_id, $id));
     }
 
     /**
      * @param  array<string, mixed>  $session
      */
-    protected function afterPaid(OrboniPayment $row, OrderContract $order, array $session, string $event, bool $paidHere, string $seen): void
+    protected function afterPaid(OrboniPayment $row, OrderContract $order, array $session, string $event, bool $current, bool $paidHere, string $seen): void
     {
         $id = (string) $session['id'];
 
         if ($row->paid_session === $id) {
-            if ($event === self::REVERSED && ! $paidHere) {
-                // Not paid any more: the session paid in full again completes it again.
-                $row->paid_session = null;
-                $row->finished = false;
-                $row->state = $seen;
-                $row->save();
+            // Orboni's own word that money left: its event, or a session it holds as reversed. A read
+            // made before the order was locked may be older than the payment, and takes nothing back.
+            $reversed = $event === self::REVERSED || ($current && ($session['review_reason'] ?? null) === self::REVIEW_REVERSED);
+
+            if ($reversed && ! $paidHere) {
                 if (! in_array($order->status, [Order::STATUS_CANCELED, Order::STATUS_CLOSED], true)) {
                     $this->orders->updateOrderStatus($order, Order::STATUS_PENDING_PAYMENT);
                 }
+                $order->transactions()->where('transaction_id', $id)->update(['status' => 'reversed']);
                 $this->comment($order, trans('orboni::app.notes.reversed', ['received' => Currencies::money($session, 'amount_received')]));
                 Log::error(sprintf('Orboni: money that paid order %s left the chain (session %s).', $order->increment_id, $id));
+
+                // Not paid any more: the session paid in full again completes it
+                // again, so it is the one read from now on.
+                $row->paid_session = null;
+                $row->session_id = $id;
+                $row->finished = false;
+                $row->state = $seen;
+                $row->save();
             } elseif ($event === self::EXTRA) {
                 $this->comment($order, trans('orboni::app.notes.extra', ['received' => Currencies::money($session, 'amount_received')]));
             }
@@ -278,10 +358,10 @@ class OrderSync
 
         // Another of the order's pages paid too: the buyer paid twice.
         if ($paidHere && $row->state !== $seen) {
-            $row->state = $seen;
-            $row->save();
             $this->comment($order, trans('orboni::app.notes.paid-twice', ['session' => $id, 'received' => Currencies::money($session, 'amount_received')]));
             Log::error(sprintf('Orboni: order %s was paid twice, again by session %s.', $order->increment_id, $id));
+            $row->state = $seen;
+            $row->save();
         }
     }
 
@@ -300,15 +380,15 @@ class OrderSync
             return false;
         }
 
-        $row->state = $session['id'].':expired:unpaid';
-        $row->finished = true;
-        $row->save();
-
         if (! $this->orders->cancel($order)) {
             return false;
         }
         $this->comment($order, $comment);
         Log::info(sprintf('Orboni: order %s cancelled, left unpaid on %s.', $order->increment_id, $session['id']));
+
+        $row->state = $session['id'].':expired:unpaid';
+        $row->finished = true;
+        $row->save();
 
         return true;
     }
