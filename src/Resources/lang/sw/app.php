@@ -1,0 +1,55 @@
+<?php
+
+return [
+    'title' => 'Kripto (USDT, USDC, BTC, ETH na nyinginezo)',
+    'description' => 'Utalipa kwenye ukurasa unaofuata: chagua sarafu na mtandao, kisha tuma kiasi kinachoonyeshwa kutoka pochi yoyote au soko lolote la kubadilisha sarafu.',
+    'order-at' => 'Agizo :number la :store',
+
+    'admin' => [
+        'name' => 'Orboni (kripto)',
+        'info' => 'Malipo ya kripto kupitia Orboni: wanunuzi hulipa kwa USDT, USDC, BTC, ETH na sarafu nyingine kwenye ukurasa wa malipo wa Orboni, na pesa huingia moja kwa moja kwenye pochi zako mwenyewe — Orboni haishikilii pesa hizo kamwe. Kripto huonekana wakati wa kulipa mara ufunguo wa siri unapohifadhiwa.',
+        'secret-key' => 'Ufunguo wa siri',
+        'secret-key-info' => 'Kutoka kwenye dashibodi ya Orboni, Developers → API keys: sk_test_… kwa majaribio, sk_live_… kwa malipo halisi.',
+        'webhook-secret' => 'Siri ya kusaini webhook',
+        'webhook-secret-info' => 'whsec_… ya endpoint unayoongeza kwenye dashibodi ya Orboni kwa anwani iliyo hapa chini.',
+        'webhook-address' => 'Anwani ya webhook',
+        'webhook-address-info' => 'Iongeze kama endpoint kwenye dashibodi ya Orboni, chini ya Developers → Webhooks, pamoja na matukio ya checkout.session.*. Malipo pia hukaguliwa upya kila baada ya dakika kumi na kipanga ratiba cha Laravel (php artisan schedule:run kwenye cron yako), endapo webhook itapotea.',
+        'unpaid-hours' => 'Ghairi maagizo ambayo hayajalipwa baada ya (saa)',
+        'unpaid-hours-info' => 'Agizo ambalo muda wa ukurasa wake wa malipo uliisha bila kulipwa chochote hughairiwa baada ya idadi hii ya saa, na bidhaa zake hurudishwa kwenye akiba. 0 huliacha katika hali ya Inasubiri Malipo hadi utakapolighairi mwenyewe.',
+        'unsupported' => 'Kripto haitolewi wakati wa kulipa: inahitaji Bagisto :needed au toleo jipya zaidi, na duka hili linatumia :version.',
+        'saved' => 'Imehifadhiwa — acha wazi ili kuibakiza',
+        'bad-secret-key' => 'Huu si ufunguo wa siri wa Orboni: ufunguo huo huanza na sk_test_ au sk_live_.',
+        'bad-webhook-secret' => 'Hii si siri ya kusaini webhook: siri hiyo huanza na whsec_.',
+    ],
+
+    'errors' => [
+        'unavailable' => 'Malipo ya kripto hayapatikani kwa sasa. Tafadhali jaribu tena baada ya dakika moja, au chagua njia nyingine ya kulipa.',
+        'busy' => 'Agizo lako linawekwa. Tafadhali subiri kidogo kisha ujaribu tena.',
+        'currency' => 'Malipo ya kripto hayakubali :currency. Tafadhali chagua njia nyingine ya kulipa.',
+        'minimum' => 'Jumla ya agizo iko chini ya kiwango cha chini cha malipo ya kripto (thamani ya $1). Tafadhali chagua njia nyingine ya kulipa.',
+        'cancelled' => 'Malipo ya kripto yameghairiwa, pamoja na agizo lenyewe. Weka agizo tena ili ulipe kwa kripto, au chagua njia nyingine ya kulipa.',
+    ],
+
+    'notes' => [
+        'sent' => 'Mnunuzi ametumwa kwenye ukurasa wa malipo wa Orboni (kikao :session).',
+        'no-page' => 'Orboni haikutoa ukurasa wa malipo kwa agizo hili; limeghairiwa na kikapu cha mnunuzi kimerudishwa.',
+        'processing' => 'Orboni: malipo ya kripto yako kwenye blockchain na yanasubiri uthibitisho. Agizo litaendelea lenyewe mara malipo yatakapokamilika.',
+        'held' => 'Orboni: pesa zimefika kwenye pochi yako lakini zimezuiliwa ili uzikague kwenye dashibodi ya Orboni (sababu: :reason). Zikubali huko na agizo hili litahesabiwa kuwa limelipwa.',
+        'partly' => 'Orboni: limelipwa sehemu hadi sasa, :received kati ya :due. Ukurasa wa malipo unamwomba mnunuzi kiasi kilichobaki.',
+        'partly-closed' => 'Orboni: ukurasa wa malipo umefungwa agizo likiwa limelipwa sehemu tu; :received kati ya :due zimefika kwenye pochi yako. Malizana na mnunuzi (mrudishie pesa au mwombe tofauti iliyobaki); Orboni haitakamilisha agizo hili.',
+        'expired' => 'Orboni: muda wa ukurasa wa malipo umeisha bila malipo yoyote. Agizo litaghairiwa baada ya saa :hours malipo yasipofika.',
+        'expired-kept' => 'Orboni: muda wa ukurasa wa malipo umeisha bila malipo yoyote. Agizo litabaki katika hali ya Inasubiri Malipo hadi utakapolighairi.',
+        'dropped' => 'Orboni: malipo yaliyoonekana kwenye blockchain hayakufika; ukurasa wa malipo unayasubiri tena.',
+        'paid-with' => 'Limelipwa kwa :amount :coin kwenye :network (:received) kupitia Orboni, kikao :session.',
+        'paid' => 'Limelipwa :received kupitia Orboni, kikao :session.',
+        'test' => '(malipo ya majaribio)',
+        'late' => 'Malipo yalifika baada ya muda wa ukurasa wa malipo kuisha.',
+        'paid-after-cancel' => 'Orboni: agizo hili lilighairiwa, kisha likalipwa. :payment Mwekee mnunuzi agizo jipya, au mrudishie pesa kutoka kwenye pochi yako.',
+        'total-changed' => 'Orboni imekamilisha malipo ya :asked, lakini jumla ya agizo hili ni :total. Kagua agizo kabla ya kulituma; halijawekwa alama kuwa limelipwa.',
+        'reversed' => 'Orboni: pesa zilizolipia agizo hili zimeondoka kwenye blockchain (:received bado zinahesabiwa). Usisafirishe hadi dashibodi ya Orboni ionyeshe tena kuwa limelipwa.',
+        'extra' => 'Orboni: pesa zaidi zimefika baada ya agizo hili kulipwa (:received kwa jumla). Mnunuzi akiomba, mrudishie tofauti kutoka kwenye pochi yako.',
+        'paid-twice' => 'Orboni: agizo hili limelipwa tena, kupitia kikao :session (:received). Rudisha malipo ya pili kutoka kwenye pochi yako.',
+        'cancelled-by-buyer' => 'Mnunuzi aliondoka kwenye ukurasa wa malipo wa Orboni bila kulipa; agizo limeghairiwa na kikapu chake kimerudishwa.',
+        'cancelled-unpaid' => 'Orboni: hakuna kilicholipwa saa :hours baada ya muda wa ukurasa wa malipo kuisha; agizo limeghairiwa.',
+    ],
+];

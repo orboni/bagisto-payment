@@ -1,0 +1,55 @@
+<?php
+
+return [
+    'title' => 'Kripto (USDT, USDC, BTC, ETH, dan lainnya)',
+    'description' => 'Anda akan membayar di halaman berikutnya: pilih koin dan jaringan, lalu kirim jumlah yang tertera dari dompet atau bursa mana pun.',
+    'order-at' => 'Pesanan :number di :store',
+
+    'admin' => [
+        'name' => 'Orboni (kripto)',
+        'info' => 'Pembayaran kripto melalui Orboni: pembeli membayar dengan USDT, USDC, BTC, ETH, dan koin lain di halaman pembayaran Orboni, dan dananya langsung masuk ke dompet Anda sendiri — Orboni tidak pernah menyimpannya. Kripto muncul di checkout setelah kunci rahasia disimpan.',
+        'secret-key' => 'Kunci rahasia',
+        'secret-key-info' => 'Dari dasbor Orboni, Developers → API keys: sk_test_… untuk mencoba, sk_live_… untuk pembayaran sungguhan.',
+        'webhook-secret' => 'Rahasia penandatanganan webhook',
+        'webhook-secret-info' => 'whsec_… dari endpoint yang Anda tambahkan di dasbor Orboni dengan alamat di bawah ini.',
+        'webhook-address' => 'Alamat webhook',
+        'webhook-address-info' => 'Tambahkan sebagai endpoint di dasbor Orboni, pada Developers → Webhooks, dengan event checkout.session.*. Pembayaran juga diperiksa ulang setiap sepuluh menit oleh scheduler Laravel (php artisan schedule:run di cron Anda), untuk berjaga-jaga jika ada webhook yang hilang.',
+        'unpaid-hours' => 'Batalkan pesanan yang belum dibayar setelah (jam)',
+        'unpaid-hours-info' => 'Pesanan yang halaman pembayarannya kedaluwarsa tanpa pembayaran apa pun akan dibatalkan setelah sekian jam, dan stoknya dikembalikan. Isi 0 agar pesanan tetap berstatus Pembayaran Tertunda sampai Anda membatalkannya sendiri.',
+        'unsupported' => 'Kripto tidak ditawarkan di checkout: diperlukan Bagisto :needed atau yang lebih baru, sedangkan toko ini menjalankan :version.',
+        'saved' => 'Tersimpan — kosongkan jika tidak ingin mengubahnya',
+        'bad-secret-key' => 'Ini bukan kunci rahasia Orboni: kunci tersebut diawali sk_test_ atau sk_live_.',
+        'bad-webhook-secret' => 'Ini bukan rahasia penandatanganan webhook: rahasia tersebut diawali whsec_.',
+    ],
+
+    'errors' => [
+        'unavailable' => 'Pembayaran kripto sedang tidak tersedia. Silakan coba lagi dalam satu menit, atau pilih metode pembayaran lain.',
+        'busy' => 'Pesanan Anda sedang diproses. Mohon tunggu sebentar, lalu coba lagi.',
+        'currency' => 'Pembayaran kripto tidak menerima :currency. Silakan pilih metode pembayaran lain.',
+        'minimum' => 'Total pesanan berada di bawah jumlah minimum pembayaran kripto (senilai $1). Silakan pilih metode pembayaran lain.',
+        'cancelled' => 'Pembayaran kripto dibatalkan, begitu pula pesanannya. Buat pesanan lagi untuk membayar dengan kripto, atau pilih metode pembayaran lain.',
+    ],
+
+    'notes' => [
+        'sent' => 'Pembeli diarahkan ke halaman pembayaran Orboni (sesi :session).',
+        'no-page' => 'Orboni tidak memberikan halaman pembayaran untuk pesanan ini; pesanan dibatalkan dan keranjang pembeli dikembalikan.',
+        'processing' => 'Orboni: pembayaran kripto sudah tercatat di blockchain dan menunggu konfirmasi. Pesanan akan berlanjut dengan sendirinya setelah pembayaran final.',
+        'held' => 'Orboni: dana sudah masuk ke dompet Anda, tetapi ditahan untuk Anda tinjau di dasbor Orboni (alasan: :reason). Setujui di sana, dan pesanan ini akan tercatat lunas.',
+        'partly' => 'Orboni: sejauh ini baru dibayar sebagian, :received dari :due. Halaman pembayaran meminta sisanya kepada pembeli.',
+        'partly-closed' => 'Orboni: halaman pembayaran ditutup saat baru dibayar sebagian; :received dari :due masuk ke dompet Anda. Selesaikan dengan pembeli (kembalikan dananya atau minta selisihnya); Orboni tidak akan menyelesaikan pesanan ini.',
+        'expired' => 'Orboni: halaman pembayaran kedaluwarsa tanpa ada pembayaran. Pesanan akan dibatalkan dalam :hours jam kecuali ada pembayaran yang masuk.',
+        'expired-kept' => 'Orboni: halaman pembayaran kedaluwarsa tanpa ada pembayaran. Pesanan tetap berstatus Pembayaran Tertunda sampai Anda membatalkannya.',
+        'dropped' => 'Orboni: pembayaran yang terlihat di blockchain ternyata tidak masuk; halaman pembayaran kembali menunggunya.',
+        'paid-with' => 'Dibayar dengan :amount :coin di jaringan :network (:received) melalui Orboni, sesi :session.',
+        'paid' => 'Dibayar :received melalui Orboni, sesi :session.',
+        'test' => '(pembayaran uji coba)',
+        'late' => 'Pembayaran masuk setelah halaman pembayaran kedaluwarsa.',
+        'paid-after-cancel' => 'Orboni: pesanan ini sudah dibatalkan, lalu dibayar. :payment Buat pesanan baru untuk pembeli, atau kembalikan dananya dari dompet Anda.',
+        'total-changed' => 'Orboni menyelesaikan pembayaran sebesar :asked, tetapi total pesanan ini :total. Periksa pesanan sebelum mengirimkannya; pesanan ini tidak ditandai lunas.',
+        'reversed' => 'Orboni: dana yang membayar pesanan ini tidak lagi tercatat di blockchain (:received masih terhitung). Jangan kirim pesanan sampai dasbor Orboni kembali menunjukkan status lunas.',
+        'extra' => 'Orboni: ada dana tambahan yang masuk setelah pesanan ini dibayar (total :received). Kembalikan selisihnya dari dompet Anda jika pembeli memintanya.',
+        'paid-twice' => 'Orboni: pesanan ini dibayar lagi melalui sesi :session (:received). Kembalikan pembayaran kedua dari dompet Anda.',
+        'cancelled-by-buyer' => 'Pembeli meninggalkan halaman pembayaran Orboni tanpa membayar; pesanan dibatalkan dan keranjangnya dikembalikan.',
+        'cancelled-unpaid' => 'Orboni: tidak ada pembayaran hingga :hours jam setelah halaman pembayaran kedaluwarsa; pesanan dibatalkan.',
+    ],
+];

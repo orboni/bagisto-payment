@@ -1,0 +1,55 @@
+<?php
+
+return [
+    'title' => 'Criptomonedes (USDT, USDC, BTC, ETH i més)',
+    'description' => 'Pagarà a la pàgina següent: triï una criptomoneda i una xarxa, i després enviï l’import indicat des de qualsevol moneder o exchange.',
+    'order-at' => 'Comanda :number a :store',
+
+    'admin' => [
+        'name' => 'Orboni (cripto)',
+        'info' => 'Pagaments en criptomonedes amb Orboni: els compradors paguen amb USDT, USDC, BTC, ETH i altres criptomonedes a la pàgina de pagament d’Orboni, i vostè rep els diners directament als seus propis moneders; Orboni no els custodia mai. Les criptomonedes s’ofereixen en finalitzar la compra un cop s’ha desat una clau secreta.',
+        'secret-key' => 'Clau secreta',
+        'secret-key-info' => 'Al tauler d’Orboni, a Developers → API keys: sk_test_… per fer proves, sk_live_… per a pagaments reals.',
+        'webhook-secret' => 'Secret de signatura del webhook',
+        'webhook-secret-info' => 'El whsec_… de l’endpoint que afegeixi al tauler d’Orboni amb l’adreça de sota.',
+        'webhook-address' => 'Adreça del webhook',
+        'webhook-address-info' => 'Afegeixi-la com a endpoint al tauler d’Orboni, a Developers → Webhooks, amb els esdeveniments checkout.session.*. A més, el planificador de Laravel (php artisan schedule:run al seu cron) torna a consultar els pagaments cada deu minuts, per si es perd algun webhook.',
+        'unpaid-hours' => 'Cancel·la les comandes no pagades després de (hores)',
+        'unpaid-hours-info' => 'Si la pàgina de pagament d’una comanda caduca sense que s’hagi pagat res, la comanda es cancel·la passat aquest nombre d’hores i l’estoc torna a estar disponible. Amb 0, es queda a «Pagament pendent» fins que vostè la cancel·li.',
+        'unsupported' => 'Les criptomonedes no s’ofereixen en finalitzar la compra: cal Bagisto :needed o posterior, i aquesta botiga fa servir la versió :version.',
+        'saved' => 'Desat. Deixi-ho buit per conservar el valor actual',
+        'bad-secret-key' => 'Això no és una clau secreta d’Orboni: comença per sk_test_ o sk_live_.',
+        'bad-webhook-secret' => 'Això no és un secret de signatura de webhook: comença per whsec_.',
+    ],
+
+    'errors' => [
+        'unavailable' => 'El pagament amb criptomonedes no està disponible ara mateix. Torni-ho a provar d’aquí a un minut o triï una altra forma de pagament.',
+        'busy' => 'Estem registrant la seva comanda. Esperi un moment i torni-ho a provar.',
+        'currency' => 'El pagament amb criptomonedes no admet pagaments en :currency. Triï una altra forma de pagament.',
+        'minimum' => 'El total de la comanda és inferior al mínim d’un pagament amb criptomonedes (l’equivalent a 1 USD). Triï una altra forma de pagament.',
+        'cancelled' => 'El pagament amb criptomonedes s’ha cancel·lat, i la comanda també. Torni a fer la comanda per pagar amb criptomonedes o triï una altra forma de pagament.',
+    ],
+
+    'notes' => [
+        'sent' => 'Comprador redirigit a la pàgina de pagament d’Orboni (sessió :session).',
+        'no-page' => 'Orboni no ha retornat cap pàgina de pagament per a aquesta comanda; s’ha cancel·lat i el cistell del comprador s’ha restaurat.',
+        'processing' => 'Orboni: hi ha un pagament en criptomonedes a la blockchain que espera confirmacions. La comanda avançarà sola quan el pagament sigui definitiu.',
+        'held' => 'Orboni: els diners són al seu moneder, però retinguts perquè vostè els revisi al tauler d’Orboni (motiu: :reason). Accepti’ls allà i aquesta comanda quedarà pagada.',
+        'partly' => 'Orboni: de moment pagat en part, :received de :due. La pàgina de pagament demana la resta al comprador.',
+        'partly-closed' => 'Orboni: la pàgina de pagament s’ha tancat amb un pagament parcial; al seu moneder han arribat :received de :due. Resolgui-ho amb el comprador (retorni-li els diners o demani-li la diferència); Orboni no completarà aquesta comanda.',
+        'expired' => 'Orboni: la pàgina de pagament ha caducat sense que s’hagi pagat res. La comanda es cancel·larà d’aquí a :hours h si no arriba cap pagament.',
+        'expired-kept' => 'Orboni: la pàgina de pagament ha caducat sense que s’hagi pagat res. La comanda es queda a «Pagament pendent» fins que vostè la cancel·li.',
+        'dropped' => 'Orboni: el pagament detectat a la blockchain no ha arribat; la pàgina de pagament el torna a esperar.',
+        'paid-with' => 'Pagat amb :amount :coin a la xarxa :network (:received) a través d’Orboni, sessió :session.',
+        'paid' => 'Pagament de :received rebut a través d’Orboni, sessió :session.',
+        'test' => '(pagament de prova)',
+        'late' => 'Ha arribat després que caduqués la pàgina de pagament.',
+        'paid-after-cancel' => 'Orboni: aquesta comanda es va cancel·lar i després es va pagar. :payment Creï una comanda nova per al comprador o retorni-li els diners des del seu moneder.',
+        'total-changed' => 'Orboni ha completat un pagament de :asked, però el total d’aquesta comanda és :total. Revisi la comanda abans d’enviar-la; no està marcada com a pagada.',
+        'reversed' => 'Orboni: uns diners que pagaven aquesta comanda han desaparegut de la blockchain (encara comptats: :received). No enviï res fins que el tauler d’Orboni la torni a mostrar com a pagada.',
+        'extra' => 'Orboni: han arribat més diners després de pagar-se aquesta comanda (:received en total). Si el comprador ho demana, retorni-li la diferència des del seu moneder.',
+        'paid-twice' => 'Orboni: aquesta comanda s’ha tornat a pagar, amb la sessió :session (:received). Retorni el segon pagament des del seu moneder.',
+        'cancelled-by-buyer' => 'El comprador ha sortit de la pàgina de pagament d’Orboni sense pagar; la comanda s’ha cancel·lat i el cistell del comprador s’ha restaurat.',
+        'cancelled-unpaid' => 'Orboni: :hours h després que caduqués la pàgina de pagament no s’havia pagat res; la comanda s’ha cancel·lat.',
+    ],
+];

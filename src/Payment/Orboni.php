@@ -38,12 +38,26 @@ class Orboni extends Payment
 
     public function getTitle()
     {
-        return $this->getConfigData('title') ?: trans('orboni::app.title');
+        return $this->ownOrTranslated('title');
     }
 
     public function getDescription()
     {
-        return $this->getConfigData('description') ?: trans('orboni::app.description');
+        return $this->ownOrTranslated('description');
+    }
+
+    /**
+     * The store's own wording when it wrote one; otherwise the package's, in
+     * the buyer's language. The English default of Config/payment-methods.php
+     * (which a settings page saved untouched also stores) counts as none.
+     */
+    private function ownOrTranslated(string $field): string
+    {
+        $saved = trim((string) $this->getConfigData($field));
+
+        return $saved === '' || $saved === config("payment_methods.{$this->code}.{$field}")
+            ? trans("orboni::app.{$field}")
+            : $saved;
     }
 
     public function getImage()

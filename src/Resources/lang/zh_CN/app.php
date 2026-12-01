@@ -1,0 +1,55 @@
+<?php
+
+return [
+    'title' => '加密货币（USDT、USDC、BTC、ETH 等）',
+    'description' => '您将在下一页付款：选择币种和网络，然后从任意钱包或交易所转入页面显示的金额。',
+    'order-at' => ':store 订单 :number',
+
+    'admin' => [
+        'name' => 'Orboni（加密货币）',
+        'info' => '通过 Orboni 收取加密货币付款：买家在 Orboni 的付款页面使用 USDT、USDC、BTC、ETH 等币种付款，款项直接进入您自己的钱包，Orboni 从不经手资金。保存密钥后，结账页面即会显示加密货币付款方式。',
+        'secret-key' => '密钥',
+        'secret-key-info' => '在 Orboni 控制台的 Developers → API keys 中获取：测试用 sk_test_…，真实付款用 sk_live_…。',
+        'webhook-secret' => 'Webhook 签名密钥',
+        'webhook-secret-info' => '您在 Orboni 控制台中用下方地址添加端点后，该端点的 whsec_…。',
+        'webhook-address' => 'Webhook 地址',
+        'webhook-address-info' => '请在 Orboni 控制台的 Developers → Webhooks 中将此地址添加为端点，并选择 checkout.session.* 事件。为防 Webhook 丢失，Laravel 的调度器（在 cron 中运行 php artisan schedule:run）也会每十分钟核对一次付款状态。',
+        'unpaid-hours' => '未付款订单自动取消时间（小时）',
+        'unpaid-hours-info' => '付款页面已过期且未收到任何付款的订单，会在设定的小时数后取消，库存随之恢复。设为 0 则订单保持“待付款”状态，由您手动取消。',
+        'unsupported' => '结账时不提供加密货币付款：需要 Bagisto :needed 或更高版本，而本店运行的是 :version。',
+        'saved' => '已保存，留空则保持不变',
+        'bad-secret-key' => '这不是 Orboni 密钥：Orboni 密钥以 sk_test_ 或 sk_live_ 开头。',
+        'bad-webhook-secret' => '这不是 Webhook 签名密钥：签名密钥以 whsec_ 开头。',
+    ],
+
+    'errors' => [
+        'unavailable' => '加密货币付款暂时无法使用。请过一分钟再试，或选择其他付款方式。',
+        'busy' => '您的订单正在提交，请稍候再试。',
+        'currency' => '加密货币付款不支持 :currency，请选择其他付款方式。',
+        'minimum' => '订单总额低于加密货币付款的最低金额（相当于 1 美元），请选择其他付款方式。',
+        'cancelled' => '加密货币付款已取消，订单也随之取消。如需使用加密货币付款，请重新下单，或选择其他付款方式。',
+    ],
+
+    'notes' => [
+        'sent' => '已将买家转到 Orboni 付款页面（会话 :session）。',
+        'no-page' => 'Orboni 未为此订单生成付款页面；订单已取消，买家的购物车已恢复。',
+        'processing' => 'Orboni：一笔加密货币付款已上链，正在等待区块确认。确认完成后，订单将自动进入下一步。',
+        'held' => 'Orboni：款项已到达您的钱包，但已暂扣，等待您在 Orboni 控制台中审核（原因：:reason）。在控制台中接受后，此订单即为已付款。',
+        'partly' => 'Orboni：目前已部分付款，应付 :due，已收 :received。付款页面会请买家支付余款。',
+        'partly-closed' => 'Orboni：付款页面已关闭，订单仅部分付款：应付 :due，已有 :received 到达您的钱包。请与买家协商处理（退回款项或请其补足差额）；Orboni 不会完成此订单。',
+        'expired' => 'Orboni：付款页面已过期，未收到任何付款。如期间没有付款到账，订单将在 :hours 小时后取消。',
+        'expired-kept' => 'Orboni：付款页面已过期，未收到任何付款。订单将保持“待付款”状态，直到您将其取消。',
+        'dropped' => 'Orboni：链上发现的付款最终未到账；付款页面重新等待付款。',
+        'paid-with' => '已通过 Orboni 在 :network 上支付 :amount :coin（:received），会话 :session。',
+        'paid' => '已通过 Orboni 支付 :received，会话 :session。',
+        'test' => '（测试付款）',
+        'late' => '该付款在付款页面过期后到账。',
+        'paid-after-cancel' => 'Orboni：此订单已取消，之后又收到了付款。:payment 请为买家重新下单，或从您的钱包退回款项。',
+        'total-changed' => 'Orboni 已完成一笔 :asked 的付款，但此订单总额为 :total。发货前请核对订单；此订单未标记为已付款。',
+        'reversed' => 'Orboni：支付此订单的资金已从链上消失（目前仍计入 :received）。在 Orboni 控制台再次显示已付款之前，请勿发货。',
+        'extra' => 'Orboni：此订单付款后又有款项到账（共 :received）。如买家要求，请从您的钱包退还差额。',
+        'paid-twice' => 'Orboni：此订单通过会话 :session 再次付款（:received）。请从您的钱包退回第二笔付款。',
+        'cancelled-by-buyer' => '买家未付款便离开了 Orboni 付款页面；订单已取消，其购物车已恢复。',
+        'cancelled-unpaid' => 'Orboni：付款页面过期 :hours 小时后仍未收到付款；订单已取消。',
+    ],
+];

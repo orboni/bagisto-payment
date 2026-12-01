@@ -1,0 +1,55 @@
+<?php
+
+return [
+    'title' => 'Kryptowährungen (USDT, USDC, BTC, ETH und weitere)',
+    'description' => 'Sie bezahlen auf der nächsten Seite: Wählen Sie eine Kryptowährung und ein Netzwerk und senden Sie dann den angezeigten Betrag von einer beliebigen Wallet oder Börse.',
+    'order-at' => 'Bestellung :number bei :store',
+
+    'admin' => [
+        'name' => 'Orboni (Krypto)',
+        'info' => 'Kryptozahlungen über Orboni: Käufer bezahlen auf der Zahlungsseite von Orboni mit USDT, USDC, BTC, ETH und weiteren Kryptowährungen, und das Geld geht direkt auf Ihre eigenen Wallets – Orboni verwahrt es zu keinem Zeitpunkt. Krypto wird an der Kasse angeboten, sobald ein geheimer Schlüssel gespeichert ist.',
+        'secret-key' => 'Geheimer Schlüssel',
+        'secret-key-info' => 'Im Orboni-Dashboard unter Entwickler → API-Schlüssel: sk_test_… zum Ausprobieren, sk_live_… für echte Zahlungen.',
+        'webhook-secret' => 'Webhook-Signaturgeheimnis',
+        'webhook-secret-info' => 'Das whsec_… des Endpunkts, den Sie im Orboni-Dashboard mit der folgenden Adresse anlegen.',
+        'webhook-address' => 'Webhook-Adresse',
+        'webhook-address-info' => 'Legen Sie sie im Orboni-Dashboard unter Entwickler → Webhooks als Endpunkt mit den Ereignissen checkout.session.* an. Falls ein Webhook verloren geht, fragt der Scheduler von Laravel (php artisan schedule:run in Ihrem Cron) die Zahlungen zusätzlich alle zehn Minuten ab.',
+        'unpaid-hours' => 'Unbezahlte Bestellungen stornieren nach (Stunden)',
+        'unpaid-hours-info' => 'Ist die Zahlungsseite einer Bestellung abgelaufen, ohne dass etwas bezahlt wurde, wird die Bestellung so viele Stunden später storniert, und der Lagerbestand wird wieder freigegeben. Bei 0 bleibt sie im Status „Zahlung ausstehend“, bis Sie sie selbst stornieren.',
+        'unsupported' => 'Krypto wird an der Kasse nicht angeboten: Dafür ist Bagisto :needed oder neuer erforderlich, dieser Shop läuft mit Version :version.',
+        'saved' => 'Gespeichert – leer lassen, um den gespeicherten Wert zu behalten',
+        'bad-secret-key' => 'Das ist kein geheimer Schlüssel von Orboni: Er beginnt mit sk_test_ oder sk_live_.',
+        'bad-webhook-secret' => 'Das ist kein Webhook-Signaturgeheimnis: Es beginnt mit whsec_.',
+    ],
+
+    'errors' => [
+        'unavailable' => 'Die Zahlung mit Kryptowährung ist gerade nicht verfügbar. Bitte versuchen Sie es in einer Minute erneut oder wählen Sie eine andere Zahlungsart.',
+        'busy' => 'Ihre Bestellung wird gerade aufgegeben. Bitte warten Sie einen Moment und versuchen Sie es dann erneut.',
+        'currency' => 'Mit Kryptowährung kann nicht in :currency bezahlt werden. Bitte wählen Sie eine andere Zahlungsart.',
+        'minimum' => 'Der Bestellwert liegt unter dem Mindestbetrag einer Kryptozahlung (Gegenwert von 1 US-Dollar). Bitte wählen Sie eine andere Zahlungsart.',
+        'cancelled' => 'Die Kryptozahlung wurde abgebrochen und die Bestellung damit storniert. Geben Sie die Bestellung erneut auf, um mit Kryptowährung zu bezahlen, oder wählen Sie eine andere Zahlungsart.',
+    ],
+
+    'notes' => [
+        'sent' => 'Käufer zur Zahlungsseite von Orboni weitergeleitet (Sitzung :session).',
+        'no-page' => 'Orboni hat für diese Bestellung keine Zahlungsseite geliefert; die Bestellung ist storniert und der Warenkorb des Käufers wiederhergestellt.',
+        'processing' => 'Orboni: Eine Kryptozahlung ist auf der Blockchain und wartet auf Bestätigungen. Sobald sie endgültig ist, wird die Bestellung automatisch weiterverarbeitet.',
+        'held' => 'Orboni: Das Geld ist in Ihrer Wallet, wird aber zur Prüfung durch Sie im Orboni-Dashboard zurückgehalten (Grund: :reason). Nehmen Sie die Zahlung dort an, dann ist diese Bestellung bezahlt.',
+        'partly' => 'Orboni: Bisher teilweise bezahlt, :received von :due. Die Zahlungsseite fordert den Käufer auf, den Rest zu zahlen.',
+        'partly-closed' => 'Orboni: Die Zahlungsseite wurde mit einer Teilzahlung geschlossen, in Ihrer Wallet sind :received von :due eingegangen. Klären Sie das mit dem Käufer (Betrag zurücksenden oder die Differenz anfordern); Orboni schließt diese Bestellung nicht ab.',
+        'expired' => 'Orboni: Die Zahlungsseite ist abgelaufen, ohne dass etwas bezahlt wurde. Die Bestellung wird in :hours Std. storniert, sofern bis dahin keine Zahlung eingeht.',
+        'expired-kept' => 'Orboni: Die Zahlungsseite ist abgelaufen, ohne dass etwas bezahlt wurde. Die Bestellung bleibt im Status „Zahlung ausstehend“, bis Sie sie stornieren.',
+        'dropped' => 'Orboni: Die auf der Blockchain erkannte Zahlung ist nicht eingegangen; die Zahlungsseite wartet erneut darauf.',
+        'paid-with' => 'Bezahlt mit :amount :coin im Netzwerk :network (:received) über Orboni, Sitzung :session.',
+        'paid' => 'Zahlung von :received über Orboni erhalten, Sitzung :session.',
+        'test' => '(Testzahlung)',
+        'late' => 'Die Zahlung ging erst nach Ablauf der Zahlungsseite ein.',
+        'paid-after-cancel' => 'Orboni: Diese Bestellung wurde storniert und danach bezahlt. :payment Legen Sie für den Käufer eine neue Bestellung an oder senden Sie das Geld aus Ihrer Wallet zurück.',
+        'total-changed' => 'Orboni hat eine Zahlung über :asked abgeschlossen, der Gesamtbetrag dieser Bestellung ist aber :total. Prüfen Sie die Bestellung, bevor Sie sie versenden; sie ist nicht als bezahlt markiert.',
+        'reversed' => 'Orboni: Geld, mit dem diese Bestellung bezahlt wurde, ist nicht mehr auf der Blockchain (weiterhin gezählt: :received). Versenden Sie nichts, bis das Orboni-Dashboard die Bestellung wieder als bezahlt anzeigt.',
+        'extra' => 'Orboni: Nach der Bezahlung dieser Bestellung ist weiteres Geld eingegangen (insgesamt :received). Senden Sie die Differenz aus Ihrer Wallet zurück, wenn der Käufer darum bittet.',
+        'paid-twice' => 'Orboni: Diese Bestellung wurde ein zweites Mal bezahlt, über Sitzung :session (:received). Senden Sie die zweite Zahlung aus Ihrer Wallet zurück.',
+        'cancelled-by-buyer' => 'Der Käufer hat die Zahlungsseite von Orboni ohne Zahlung verlassen; die Bestellung ist storniert und der Warenkorb wiederhergestellt.',
+        'cancelled-unpaid' => 'Orboni: :hours Std. nach Ablauf der Zahlungsseite war nichts bezahlt; die Bestellung ist storniert.',
+    ],
+];

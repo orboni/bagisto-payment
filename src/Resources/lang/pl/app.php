@@ -1,0 +1,55 @@
+<?php
+
+return [
+    'title' => 'Kryptowaluty (USDT, USDC, BTC, ETH i inne)',
+    'description' => 'Płatność na następnej stronie: wybierz monetę i sieć, a potem wyślij podaną kwotę z dowolnego portfela lub giełdy.',
+    'order-at' => 'Zamówienie nr :number w sklepie :store',
+
+    'admin' => [
+        'name' => 'Orboni (kryptowaluty)',
+        'info' => 'Płatności kryptowalutami przez Orboni: kupujący płacą w USDT, USDC, BTC, ETH i innych monetach na stronie płatności Orboni, a pieniądze trafiają prosto do własnych portfeli sklepu — Orboni nigdy ich nie przechowuje. Kryptowaluty pojawią się przy składaniu zamówienia, gdy tylko zostanie zapisany klucz tajny.',
+        'secret-key' => 'Klucz tajny',
+        'secret-key-info' => 'Z panelu Orboni, sekcja „Programiści → Klucze API”: sk_test_… do testów, sk_live_… do prawdziwych płatności.',
+        'webhook-secret' => 'Sekret podpisu webhooków',
+        'webhook-secret-info' => 'Wartość whsec_… endpointu dodanego w panelu Orboni z adresem podanym poniżej.',
+        'webhook-address' => 'Adres webhooka',
+        'webhook-address-info' => 'Dodaj go jako endpoint w panelu Orboni, w sekcji „Programiści → Webhooki”, ze zdarzeniami checkout.session.*. Na wypadek utraty webhooka harmonogram Laravela (php artisan schedule:run w cronie) dodatkowo co dziesięć minut sprawdza płatności.',
+        'unpaid-hours' => 'Po ilu godzinach anulować nieopłacone zamówienia',
+        'unpaid-hours-info' => 'Zamówienie, którego strona płatności wygasła bez żadnej wpłaty, zostaje anulowane po podanej liczbie godzin, a towar wraca na stan. Przy 0 zamówienie pozostaje ze statusem „Oczekująca płatność” do ręcznego anulowania.',
+        'unsupported' => 'Kryptowaluty nie są oferowane przy składaniu zamówienia: wymagany jest Bagisto :needed lub nowszy, a ten sklep działa na wersji :version.',
+        'saved' => 'Zapisano — puste pole zachowa obecną wartość',
+        'bad-secret-key' => 'To nie jest klucz tajny Orboni: taki klucz zaczyna się od sk_test_ lub sk_live_.',
+        'bad-webhook-secret' => 'To nie jest sekret podpisu webhooków: taki sekret zaczyna się od whsec_.',
+    ],
+
+    'errors' => [
+        'unavailable' => 'Płatność kryptowalutami jest teraz niedostępna. Spróbuj ponownie za minutę lub wybierz inną metodę płatności.',
+        'busy' => 'Zamówienie jest właśnie składane. Odczekaj chwilę i spróbuj ponownie.',
+        'currency' => 'Płatność kryptowalutami nie obsługuje waluty :currency. Wybierz inną metodę płatności.',
+        'minimum' => 'Wartość zamówienia jest niższa niż minimalna kwota płatności kryptowalutami (równowartość $1). Wybierz inną metodę płatności.',
+        'cancelled' => 'Płatność kryptowalutami została anulowana, a wraz z nią zamówienie. Złóż zamówienie ponownie, aby zapłacić kryptowalutami, lub wybierz inną metodę płatności.',
+    ],
+
+    'notes' => [
+        'sent' => 'Kupujący przekierowany na stronę płatności Orboni (sesja :session).',
+        'no-page' => 'Orboni nie zwróciło strony płatności dla tego zamówienia; zamówienie anulowano, a koszyk kupującego został przywrócony.',
+        'processing' => 'Orboni: płatność kryptowalutą jest już w blockchainie i czeka na potwierdzenia. Gdy stanie się ostateczna, zamówienie samo przejdzie dalej.',
+        'held' => 'Orboni: pieniądze są już w portfelu, ale czekają na weryfikację w panelu Orboni (powód: :reason). Po zaakceptowaniu płatności tam zamówienie zostanie opłacone.',
+        'partly' => 'Orboni: na razie opłacono częściowo — :received z :due. Strona płatności prosi kupującego o resztę.',
+        'partly-closed' => 'Orboni: strona płatności zamknęła się przy częściowej wpłacie — do portfela wpłynęło :received z :due. Rozlicz się z kupującym (zwróć pieniądze lub poproś o dopłatę różnicy); Orboni nie sfinalizuje tego zamówienia.',
+        'expired' => 'Orboni: strona płatności wygasła bez żadnej wpłaty. Jeśli płatność nie wpłynie, zamówienie zostanie anulowane za :hours godz.',
+        'expired-kept' => 'Orboni: strona płatności wygasła bez żadnej wpłaty. Zamówienie pozostaje ze statusem „Oczekująca płatność”, dopóki go nie anulujesz.',
+        'dropped' => 'Orboni: płatność widoczna w blockchainie nie dotarła; strona płatności znów na nią czeka.',
+        'paid-with' => 'Opłacono: :amount :coin w sieci :network (:received) przez Orboni, sesja :session.',
+        'paid' => 'Opłacono: :received przez Orboni, sesja :session.',
+        'test' => '(płatność testowa)',
+        'late' => 'Wpłata dotarła po wygaśnięciu strony płatności.',
+        'paid-after-cancel' => 'Orboni: to zamówienie zostało anulowane, a potem opłacone. :payment Złóż nowe zamówienie dla kupującego lub zwróć pieniądze ze swojego portfela.',
+        'total-changed' => 'Orboni sfinalizowało płatność na :asked, ale wartość tego zamówienia to :total. Sprawdź zamówienie przed wysyłką; nie jest oznaczone jako opłacone.',
+        'reversed' => 'Orboni: pieniądze, którymi opłacono to zamówienie, zniknęły z blockchaina (nadal zaliczono: :received). Nie wysyłaj zamówienia, dopóki panel Orboni znów nie pokaże go jako opłaconego.',
+        'extra' => 'Orboni: po opłaceniu zamówienia wpłynęło więcej pieniędzy (łącznie :received). Jeśli kupujący poprosi, zwróć różnicę ze swojego portfela.',
+        'paid-twice' => 'Orboni: to zamówienie opłacono ponownie, w sesji :session (:received). Zwróć drugą płatność ze swojego portfela.',
+        'cancelled-by-buyer' => 'Kupujący opuścił stronę płatności Orboni bez płacenia; zamówienie anulowano, a jego koszyk został przywrócony.',
+        'cancelled-unpaid' => 'Orboni: :hours godz. po wygaśnięciu strony płatności nadal nie było wpłaty; zamówienie anulowano.',
+    ],
+];

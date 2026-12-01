@@ -13,7 +13,7 @@ use Webkul\Checkout\Cart;
  */
 class Settings
 {
-    public const VERSION = '1.0.1';
+    public const VERSION = '1.0.2';
 
     /** The first Bagisto with what {@see self::supported()} asks for. */
     public const BAGISTO_MIN = '2.5.1';

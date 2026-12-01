@@ -5,6 +5,7 @@ Crypto payments for [Bagisto](https://bagisto.com) through [Orboni](https://orbo
 - Bagisto 2.5.1 and later 2.5 releases (Laravel 13, PHP 8.4), tested on 2.5.1 and 2.5.2. Bagisto 2.5.0 lacks functions the checkout needs: there the settings say so, and Crypto is not offered. `composer.json` cannot ask for a Bagisto version, because in a store Bagisto is Composer's root package, which has none.
 - Prices in USD, EUR, GBP and 34 other currencies; Orboni turns them into coins at the rate of the day.
 - The order is marked paid by a signed webhook, when the buyer comes back to your store, or by the scheduled check, whichever comes first.
+- In every language Bagisto comes in: Arabic, Bengali, Catalan, Chinese, Dutch, English, French, German, Hebrew, Hindi, Indonesian, Italian, Japanese, Persian, Polish, Portuguese (Brazil), Romanian, Russian, Sinhala, Spanish, Swahili, Turkish and Ukrainian. At checkout the method's name and description are in the buyer's language until you write your own in the settings (they are set per language there).
 
 ## Install
 

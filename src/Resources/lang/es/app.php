@@ -1,0 +1,55 @@
+<?php
+
+return [
+    'title' => 'Criptomonedas (USDT, USDC, BTC, ETH y más)',
+    'description' => 'Pagará en la página siguiente: elija una criptomoneda y una red, y envíe el importe indicado desde cualquier billetera o exchange.',
+    'order-at' => 'Pedido :number en :store',
+
+    'admin' => [
+        'name' => 'Orboni (cripto)',
+        'info' => 'Pagos en criptomonedas con Orboni: los compradores pagan con USDT, USDC, BTC, ETH y otras criptomonedas en la página de pago de Orboni, y usted recibe el dinero directamente en sus propias billeteras; Orboni nunca lo custodia. Las criptomonedas se ofrecen al finalizar la compra en cuanto se guarda una clave secreta.',
+        'secret-key' => 'Clave secreta',
+        'secret-key-info' => 'En el panel de Orboni, en Desarrolladores → Claves de API: sk_test_… para hacer pruebas, sk_live_… para pagos reales.',
+        'webhook-secret' => 'Secreto de firma del webhook',
+        'webhook-secret-info' => 'El whsec_… del endpoint que añada en el panel de Orboni con la dirección de abajo.',
+        'webhook-address' => 'Dirección del webhook',
+        'webhook-address-info' => 'Añádala como endpoint en el panel de Orboni, en Desarrolladores → Webhooks, con los eventos checkout.session.*. Además, el programador de tareas de Laravel (php artisan schedule:run en su cron) vuelve a consultar los pagos cada diez minutos, por si se pierde algún webhook.',
+        'unpaid-hours' => 'Cancelar pedidos sin pagar tras (horas)',
+        'unpaid-hours-info' => 'Si la página de pago de un pedido caduca sin que se haya pagado nada, el pedido se cancela pasado ese número de horas y su stock vuelve a estar disponible. Con 0, se queda en «Pago Pendiente» hasta que usted lo cancele.',
+        'unsupported' => 'Las criptomonedas no se ofrecen al finalizar la compra: se necesita Bagisto :needed o posterior, y esta tienda usa la versión :version.',
+        'saved' => 'Guardado. Déjelo vacío para conservar el valor actual',
+        'bad-secret-key' => 'Esta no es una clave secreta de Orboni: empieza por sk_test_ o sk_live_.',
+        'bad-webhook-secret' => 'Este no es un secreto de firma de webhook: empieza por whsec_.',
+    ],
+
+    'errors' => [
+        'unavailable' => 'El pago con criptomonedas no está disponible en este momento. Vuelva a intentarlo en un minuto o elija otra forma de pago.',
+        'busy' => 'Estamos registrando su pedido. Espere un momento y vuelva a intentarlo.',
+        'currency' => 'El pago con criptomonedas no admite pagos en :currency. Elija otra forma de pago.',
+        'minimum' => 'El total del pedido es inferior al mínimo de un pago con criptomonedas (el equivalente a 1 USD). Elija otra forma de pago.',
+        'cancelled' => 'El pago con criptomonedas se ha cancelado, y con él el pedido. Vuelva a hacer el pedido para pagar con criptomonedas o elija otra forma de pago.',
+    ],
+
+    'notes' => [
+        'sent' => 'Comprador redirigido a la página de pago de Orboni (sesión :session).',
+        'no-page' => 'Orboni no devolvió ninguna página de pago para este pedido; se ha cancelado y el carrito del comprador se ha restaurado.',
+        'processing' => 'Orboni: hay un pago en criptomonedas en la blockchain a la espera de confirmaciones. El pedido avanzará solo cuando el pago sea definitivo.',
+        'held' => 'Orboni: el dinero está en su billetera, pero retenido para que usted lo revise en el panel de Orboni (motivo: :reason). Acéptelo allí y este pedido quedará pagado.',
+        'partly' => 'Orboni: pago parcial por ahora, :received de :due. La página de pago le pide el resto al comprador.',
+        'partly-closed' => 'Orboni: la página de pago se cerró con un pago parcial; llegaron a su billetera :received de :due. Resuélvalo con el comprador (devuélvale el dinero o pídale la diferencia); Orboni no completará este pedido.',
+        'expired' => 'Orboni: la página de pago caducó sin que se pagara nada. El pedido se cancelará en :hours h si no llega ningún pago.',
+        'expired-kept' => 'Orboni: la página de pago caducó sin que se pagara nada. El pedido sigue en «Pago Pendiente» hasta que usted lo cancele.',
+        'dropped' => 'Orboni: el pago detectado en la blockchain no llegó; la página de pago vuelve a esperarlo.',
+        'paid-with' => 'Pagado con :amount :coin en la red :network (:received) a través de Orboni, sesión :session.',
+        'paid' => 'Pago de :received recibido a través de Orboni, sesión :session.',
+        'test' => '(pago de prueba)',
+        'late' => 'Llegó después de que caducara la página de pago.',
+        'paid-after-cancel' => 'Orboni: este pedido se canceló y después se pagó. :payment Cree un pedido nuevo para el comprador o devuélvale el dinero desde su billetera.',
+        'total-changed' => 'Orboni completó un pago de :asked, pero el total de este pedido es :total. Revise el pedido antes de enviarlo; no está marcado como pagado.',
+        'reversed' => 'Orboni: dinero que pagó este pedido ha desaparecido de la blockchain (se siguen contando :received). No envíe nada hasta que el panel de Orboni vuelva a mostrarlo como pagado.',
+        'extra' => 'Orboni: llegó más dinero después de pagarse este pedido (:received en total). Si el comprador lo pide, devuélvale la diferencia desde su billetera.',
+        'paid-twice' => 'Orboni: este pedido se pagó otra vez, con la sesión :session (:received). Devuelva el segundo pago desde su billetera.',
+        'cancelled-by-buyer' => 'El comprador salió de la página de pago de Orboni sin pagar; el pedido se ha cancelado y el carrito del comprador se ha restaurado.',
+        'cancelled-unpaid' => 'Orboni: :hours h después de caducar la página de pago no se había pagado nada; el pedido se ha cancelado.',
+    ],
+];

@@ -1,0 +1,55 @@
+<?php
+
+return [
+    'title' => 'Criptovalute (USDT, USDC, BTC, ETH e altre)',
+    'description' => 'Pagherà nella pagina successiva: scelga una criptovaluta e una rete, poi invii l’importo indicato da qualsiasi wallet o exchange.',
+    'order-at' => 'Ordine :number presso :store',
+
+    'admin' => [
+        'name' => 'Orboni (cripto)',
+        'info' => 'Pagamenti in criptovalute con Orboni: gli acquirenti pagano in USDT, USDC, BTC, ETH e altre criptovalute nella pagina di pagamento di Orboni, e il denaro arriva direttamente sui suoi wallet: Orboni non lo custodisce mai. Le criptovalute compaiono al checkout non appena viene salvata una chiave segreta.',
+        'secret-key' => 'Chiave segreta',
+        'secret-key-info' => 'Dalla dashboard di Orboni, in Sviluppatori → Chiavi API: sk_test_… per le prove, sk_live_… per i pagamenti reali.',
+        'webhook-secret' => 'Segreto di firma del webhook',
+        'webhook-secret-info' => 'Il whsec_… dell’endpoint che aggiunge nella dashboard di Orboni con l’indirizzo qui sotto.',
+        'webhook-address' => 'Indirizzo del webhook',
+        'webhook-address-info' => 'Lo aggiunga come endpoint nella dashboard di Orboni, in Sviluppatori → Webhook, con gli eventi checkout.session.*. Inoltre lo scheduler di Laravel (php artisan schedule:run nel suo cron) ricontrolla i pagamenti ogni dieci minuti, nel caso un webhook vada perso.',
+        'unpaid-hours' => 'Annulla gli ordini non pagati dopo (ore)',
+        'unpaid-hours-info' => 'Un ordine la cui pagina di pagamento è scaduta senza alcun pagamento viene annullato dopo questo numero di ore, e le scorte tornano disponibili. Con 0 l’ordine resta in «Pagamento in Sospeso» finché non lo annulla lei.',
+        'unsupported' => 'Le criptovalute non sono offerte al checkout: serve Bagisto :needed o successivo, e questo negozio usa la versione :version.',
+        'saved' => 'Salvato: lasci vuoto il campo per mantenere il valore attuale',
+        'bad-secret-key' => 'Questa non è una chiave segreta di Orboni: inizia con sk_test_ o sk_live_.',
+        'bad-webhook-secret' => 'Questo non è un segreto di firma del webhook: inizia con whsec_.',
+    ],
+
+    'errors' => [
+        'unavailable' => 'Il pagamento in criptovalute non è disponibile al momento. Riprovi tra un minuto o scelga un altro metodo di pagamento.',
+        'busy' => 'Il suo ordine è in fase di registrazione. Attenda un momento e riprovi.',
+        'currency' => 'Il pagamento in criptovalute non accetta pagamenti in :currency. Scelga un altro metodo di pagamento.',
+        'minimum' => 'Il totale dell’ordine è inferiore all’importo minimo di un pagamento in criptovalute (l’equivalente di 1 dollaro USA). Scelga un altro metodo di pagamento.',
+        'cancelled' => 'Il pagamento in criptovalute è stato annullato, e con esso l’ordine. Effettui di nuovo l’ordine per pagare in criptovalute, oppure scelga un altro metodo di pagamento.',
+    ],
+
+    'notes' => [
+        'sent' => 'Acquirente indirizzato alla pagina di pagamento di Orboni (sessione :session).',
+        'no-page' => 'Orboni non ha fornito una pagina di pagamento per questo ordine; l’ordine è annullato e il carrello dell’acquirente è stato ripristinato.',
+        'processing' => 'Orboni: un pagamento in criptovalute è sulla blockchain in attesa di conferme. L’ordine andrà avanti automaticamente quando il pagamento sarà definitivo.',
+        'held' => 'Orboni: il denaro è nel suo wallet, ma trattenuto per una sua verifica nella dashboard di Orboni (motivo: :reason). Lo accetti lì e questo ordine risulterà pagato.',
+        'partly' => 'Orboni: finora pagato in parte, :received su :due. La pagina di pagamento chiede il resto all’acquirente.',
+        'partly-closed' => 'Orboni: la pagina di pagamento si è chiusa con un pagamento parziale; nel suo wallet sono arrivati :received su :due. Si accordi con l’acquirente (restituisca l’importo o chieda la differenza); Orboni non completerà questo ordine.',
+        'expired' => 'Orboni: la pagina di pagamento è scaduta senza alcun pagamento. L’ordine verrà annullato tra :hours h, se nel frattempo non arriva un pagamento.',
+        'expired-kept' => 'Orboni: la pagina di pagamento è scaduta senza alcun pagamento. L’ordine resta in «Pagamento in Sospeso» finché non lo annulla.',
+        'dropped' => 'Orboni: il pagamento rilevato sulla blockchain non è arrivato; la pagina di pagamento torna ad attenderlo.',
+        'paid-with' => 'Pagato in :amount :coin sulla rete :network (:received) tramite Orboni, sessione :session.',
+        'paid' => 'Pagamento di :received ricevuto tramite Orboni, sessione :session.',
+        'test' => '(pagamento di prova)',
+        'late' => 'Arrivato dopo la scadenza della pagina di pagamento.',
+        'paid-after-cancel' => 'Orboni: questo ordine è stato annullato e poi pagato. :payment Crei un nuovo ordine per l’acquirente o restituisca il denaro dal suo wallet.',
+        'total-changed' => 'Orboni ha completato un pagamento di :asked, ma il totale di questo ordine è :total. Controlli l’ordine prima di spedirlo; non è segnato come pagato.',
+        'reversed' => 'Orboni: fondi che avevano pagato questo ordine non sono più sulla blockchain (ancora conteggiati: :received). Non spedisca nulla finché la dashboard di Orboni non lo mostra di nuovo come pagato.',
+        'extra' => 'Orboni: dopo il pagamento di questo ordine è arrivato altro denaro (:received in totale). Se l’acquirente lo chiede, restituisca la differenza dal suo wallet.',
+        'paid-twice' => 'Orboni: questo ordine è stato pagato una seconda volta, con la sessione :session (:received). Restituisca il secondo pagamento dal suo wallet.',
+        'cancelled-by-buyer' => 'L’acquirente ha lasciato la pagina di pagamento di Orboni senza pagare; l’ordine è annullato e il carrello è stato ripristinato.',
+        'cancelled-unpaid' => 'Orboni: a :hours h dalla scadenza della pagina di pagamento non è stato pagato nulla; l’ordine è annullato.',
+    ],
+];

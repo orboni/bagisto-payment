@@ -1,0 +1,55 @@
+<?php
+
+return [
+    'title' => 'Kripto para (USDT, USDC, BTC, ETH ve diğerleri)',
+    'description' => 'Ödemeyi bir sonraki sayfada yapacaksınız: bir kripto para ve bir ağ seçin, ardından gösterilen tutarı herhangi bir cüzdandan veya borsadan gönderin.',
+    'order-at' => ':store mağazasındaki :number numaralı sipariş',
+
+    'admin' => [
+        'name' => 'Orboni (kripto)',
+        'info' => 'Orboni ile kripto ödemeler: alıcılar Orboni’nin ödeme sayfasında USDT, USDC, BTC, ETH ve diğer kripto paralarla öder, para doğrudan kendi cüzdanlarınıza gelir — Orboni parayı hiçbir zaman elinde tutmaz. Gizli anahtar kaydedildiği anda kripto, ödeme adımında görünür.',
+        'secret-key' => 'Gizli anahtar',
+        'secret-key-info' => 'Orboni panelindeki Developers → API keys bölümünden: denemek için sk_test_…, gerçek ödemeler için sk_live_…',
+        'webhook-secret' => 'Webhook imzalama anahtarı',
+        'webhook-secret-info' => 'Orboni panelinde aşağıdaki adresle eklediğiniz endpoint’in whsec_… değeri.',
+        'webhook-address' => 'Webhook adresi',
+        'webhook-address-info' => 'Bu adresi Orboni panelinde Developers → Webhooks bölümüne checkout.session.* olaylarıyla birlikte endpoint olarak ekleyin. Bir webhook kaybolursa diye ödemeler ayrıca Laravel zamanlayıcısı (cron’unuzdaki php artisan schedule:run) tarafından on dakikada bir yeniden kontrol edilir.',
+        'unpaid-hours' => 'Ödenmemiş siparişlerin iptal süresi (saat)',
+        'unpaid-hours-info' => 'Ödeme sayfasının süresi hiçbir ödeme yapılmadan dolan sipariş, bu kadar saat sonra iptal edilir ve stoğu geri döner. 0 girilirse sipariş, siz iptal edene kadar “Ödeme Bekliyor” durumunda kalır.',
+        'unsupported' => 'Ödeme adımında kripto sunulmuyor: Bagisto :needed veya daha yeni bir sürüm gerekiyor, bu mağaza ise :version sürümünde çalışıyor.',
+        'saved' => 'Kaydedildi — değiştirmemek için boş bırakın',
+        'bad-secret-key' => 'Bu bir Orboni gizli anahtarı değil: gizli anahtar sk_test_ veya sk_live_ ile başlar.',
+        'bad-webhook-secret' => 'Bu bir webhook imzalama anahtarı değil: bu anahtar whsec_ ile başlar.',
+    ],
+
+    'errors' => [
+        'unavailable' => 'Kripto ile ödeme şu anda kullanılamıyor. Lütfen bir dakika sonra tekrar deneyin veya başka bir ödeme yöntemi seçin.',
+        'busy' => 'Siparişiniz oluşturuluyor. Lütfen biraz bekleyip tekrar deneyin.',
+        'currency' => 'Kripto ile ödeme :currency para birimini desteklemiyor. Lütfen başka bir ödeme yöntemi seçin.',
+        'minimum' => 'Sipariş toplamı, kripto ödeme için en düşük tutarın ($1 karşılığı) altında. Lütfen başka bir ödeme yöntemi seçin.',
+        'cancelled' => 'Kripto ödeme iptal edildi, sipariş de onunla birlikte iptal edildi. Kripto ile ödemek için siparişi yeniden verin veya başka bir ödeme yöntemi seçin.',
+    ],
+
+    'notes' => [
+        'sent' => 'Alıcı Orboni ödeme sayfasına yönlendirildi (oturum: :session).',
+        'no-page' => 'Orboni bu sipariş için ödeme sayfası vermedi; sipariş iptal edildi ve alıcının sepeti geri yüklendi.',
+        'processing' => 'Orboni: bir kripto ödeme blokzincirde ve onayları bekliyor. Ödeme kesinleştiğinde sipariş kendiliğinden ilerler.',
+        'held' => 'Orboni: para cüzdanınızda, ancak Orboni panelinde incelemeniz için bekletiliyor (neden: :reason). Ödemeyi orada onaylarsanız bu sipariş ödenmiş olur.',
+        'partly' => 'Orboni: şimdiye kadar kısmi ödeme yapıldı (gelen: :received, beklenen: :due). Ödeme sayfası alıcıdan kalanı istiyor.',
+        'partly-closed' => 'Orboni: ödeme sayfası kısmi ödemeyle kapandı (cüzdanınıza gelen: :received, beklenen: :due). Durumu alıcıyla çözün (parayı iade edin veya farkı isteyin); Orboni bu siparişi tamamlamayacak.',
+        'expired' => 'Orboni: ödeme sayfasının süresi hiçbir ödeme yapılmadan doldu. Ödeme gelmezse sipariş :hours saat sonra iptal edilecek.',
+        'expired-kept' => 'Orboni: ödeme sayfasının süresi hiçbir ödeme yapılmadan doldu. Sipariş, siz iptal edene kadar “Ödeme Bekliyor” durumunda kalacak.',
+        'dropped' => 'Orboni: blokzincirde görülen ödeme gelmedi; ödeme sayfası onu yeniden bekliyor.',
+        'paid-with' => 'Orboni üzerinden :network ağında :amount :coin ile ödendi (:received), oturum: :session.',
+        'paid' => 'Orboni üzerinden ödendi: :received, oturum: :session.',
+        'test' => '(test ödemesi)',
+        'late' => 'Ödeme, ödeme sayfasının süresi dolduktan sonra geldi.',
+        'paid-after-cancel' => 'Orboni: bu sipariş iptal edildi, ardından ödendi. :payment Alıcı için yeni bir sipariş oluşturun veya parayı cüzdanınızdan iade edin.',
+        'total-changed' => 'Orboni :asked tutarında bir ödemeyi tamamladı, ancak bu siparişin toplamı :total. Göndermeden önce siparişi kontrol edin; sipariş ödendi olarak işaretlenmedi.',
+        'reversed' => 'Orboni: bu siparişi ödeyen para blokzincirden çıktı (hâlâ sayılan: :received). Orboni paneli siparişi yeniden ödenmiş olarak gösterene kadar kargoya vermeyin.',
+        'extra' => 'Orboni: bu sipariş ödendikten sonra daha fazla para geldi (toplam: :received). Alıcı isterse farkı cüzdanınızdan iade edin.',
+        'paid-twice' => 'Orboni: bu sipariş bir kez daha ödendi (oturum: :session, tutar: :received). İkinci ödemeyi cüzdanınızdan iade edin.',
+        'cancelled-by-buyer' => 'Alıcı ödeme yapmadan Orboni ödeme sayfasından ayrıldı; sipariş iptal edildi ve alıcının sepeti geri yüklendi.',
+        'cancelled-unpaid' => 'Orboni: ödeme sayfasının süresi dolduktan :hours saat sonra da hiçbir ödeme gelmedi; sipariş iptal edildi.',
+    ],
+];

@@ -1,0 +1,55 @@
+<?php
+
+return [
+    'title' => 'Crypto (USDT, USDC, BTC, ETH en meer)',
+    'description' => 'U betaalt op de volgende pagina: kies een munt en een netwerk en verstuur daarna het getoonde bedrag vanuit een wallet of exchange naar keuze.',
+    'order-at' => 'Bestelling :number bij :store',
+
+    'admin' => [
+        'name' => 'Orboni (crypto)',
+        'info' => 'Cryptobetalingen via Orboni: kopers betalen met USDT, USDC, BTC, ETH en andere munten op de betaalpagina van Orboni, en het geld gaat rechtstreeks naar uw eigen wallets — Orboni bewaart het nooit. Crypto verschijnt bij het afrekenen zodra er een geheime sleutel is opgeslagen.',
+        'secret-key' => 'Geheime sleutel',
+        'secret-key-info' => 'Uit het Orboni-dashboard, Ontwikkelaars → API-sleutels: sk_test_… om te testen, sk_live_… voor echte betalingen.',
+        'webhook-secret' => 'Ondertekeningsgeheim voor webhooks',
+        'webhook-secret-info' => 'De whsec_… van het endpoint dat u in het Orboni-dashboard toevoegt met het adres hieronder.',
+        'webhook-address' => 'Webhookadres',
+        'webhook-address-info' => 'Voeg dit adres toe als endpoint in het Orboni-dashboard, onder Ontwikkelaars → Webhooks, met de events checkout.session.*. Mocht een webhook verloren gaan: de scheduler van Laravel (php artisan schedule:run in uw cron) controleert de betalingen daarnaast elke tien minuten.',
+        'unpaid-hours' => 'Onbetaalde bestellingen annuleren na (uren)',
+        'unpaid-hours-info' => 'Een bestelling waarvan de betaalpagina is verlopen zonder betaling, wordt zoveel uur later geannuleerd en de voorraad komt terug. Bij 0 blijft de bestelling op “In afwachting van betaling” staan, zodat u haar zelf kunt annuleren.',
+        'unsupported' => 'Crypto wordt niet aangeboden bij het afrekenen: daarvoor is Bagisto :needed of nieuwer nodig, en deze winkel draait op :version.',
+        'saved' => 'Opgeslagen — laat leeg om te behouden',
+        'bad-secret-key' => 'Dit is geen geheime sleutel van Orboni: die begint met sk_test_ of sk_live_.',
+        'bad-webhook-secret' => 'Dit is geen ondertekeningsgeheim voor webhooks: dat begint met whsec_.',
+    ],
+
+    'errors' => [
+        'unavailable' => 'Betalen met crypto is op dit moment niet mogelijk. Probeer het over een minuut opnieuw of kies een andere betaalmethode.',
+        'busy' => 'Uw bestelling wordt geplaatst. Wacht even en probeer het dan opnieuw.',
+        'currency' => 'Betalen met crypto is niet mogelijk in :currency. Kies een andere betaalmethode.',
+        'minimum' => 'Het totaalbedrag van de bestelling ligt onder het minimum voor een cryptobetaling (ter waarde van $1). Kies een andere betaalmethode.',
+        'cancelled' => 'De cryptobetaling is geannuleerd, en daarmee ook de bestelling. Plaats de bestelling opnieuw om met crypto te betalen, of kies een andere betaalmethode.',
+    ],
+
+    'notes' => [
+        'sent' => 'Koper doorgestuurd naar de betaalpagina van Orboni (sessie :session).',
+        'no-page' => 'Orboni gaf geen betaalpagina voor deze bestelling; de bestelling is geannuleerd en de winkelwagen van de koper is hersteld.',
+        'processing' => 'Orboni: er staat een cryptobetaling op de blockchain die wacht op bevestigingen. De bestelling gaat vanzelf verder zodra de betaling definitief is.',
+        'held' => 'Orboni: het geld staat in uw wallet, maar wordt aangehouden tot u het hebt beoordeeld in het Orboni-dashboard (reden: :reason). Accepteer het daar, dan is deze bestelling betaald.',
+        'partly' => 'Orboni: tot nu toe gedeeltelijk betaald, :received van :due. De betaalpagina vraagt de koper om de rest.',
+        'partly-closed' => 'Orboni: de betaalpagina is gesloten na een gedeeltelijke betaling; er is :received van :due in uw wallet aangekomen. Regel het met de koper (stuur het geld terug of vraag om het verschil); Orboni rondt deze bestelling niet af.',
+        'expired' => 'Orboni: de betaalpagina is verlopen zonder betaling. De bestelling wordt over :hours uur geannuleerd, tenzij er nog een betaling binnenkomt.',
+        'expired-kept' => 'Orboni: de betaalpagina is verlopen zonder betaling. De bestelling blijft op “In afwachting van betaling” staan tot u haar annuleert.',
+        'dropped' => 'Orboni: de betaling die op de blockchain was gezien, is niet aangekomen; de betaalpagina wacht er opnieuw op.',
+        'paid-with' => 'Betaald met :amount :coin op :network (:received) via Orboni, sessie :session.',
+        'paid' => ':received betaald via Orboni, sessie :session.',
+        'test' => '(testbetaling)',
+        'late' => 'De betaling kwam binnen nadat de betaalpagina was verlopen.',
+        'paid-after-cancel' => 'Orboni: deze bestelling was geannuleerd en is daarna toch betaald. :payment Plaats een nieuwe bestelling voor de koper of stuur het geld terug vanuit uw wallet.',
+        'total-changed' => 'Orboni heeft een betaling van :asked afgerond, maar het totaal van deze bestelling is :total. Controleer de bestelling voordat u haar verzendt; ze is niet als betaald gemarkeerd.',
+        'reversed' => 'Orboni: geld waarmee deze bestelling was betaald, is van de blockchain verdwenen (nog meegeteld: :received). Verzend niets tot het Orboni-dashboard de bestelling weer als betaald toont.',
+        'extra' => 'Orboni: na de betaling van deze bestelling is er meer geld binnengekomen (in totaal :received). Stuur het verschil terug vanuit uw wallet als de koper daarom vraagt.',
+        'paid-twice' => 'Orboni: deze bestelling is nogmaals betaald, in sessie :session (:received). Stuur de tweede betaling terug vanuit uw wallet.',
+        'cancelled-by-buyer' => 'De koper heeft de betaalpagina van Orboni verlaten zonder te betalen; de bestelling is geannuleerd en de winkelwagen van de koper is hersteld.',
+        'cancelled-unpaid' => 'Orboni: :hours uur nadat de betaalpagina was verlopen, was er nog niets betaald; de bestelling is geannuleerd.',
+    ],
+];

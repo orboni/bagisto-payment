@@ -1,0 +1,55 @@
+<?php
+
+return [
+    'title' => 'Criptomonede (USDT, USDC, BTC, ETH și altele)',
+    'description' => 'Veți plăti pe pagina următoare: alegeți o monedă și o rețea, apoi trimiteți suma afișată din orice portofel sau de pe orice exchange.',
+    'order-at' => 'Comanda nr. :number la :store',
+
+    'admin' => [
+        'name' => 'Orboni (criptomonede)',
+        'info' => 'Plăți cu criptomonede prin Orboni: cumpărătorii plătesc cu USDT, USDC, BTC, ETH și alte monede pe pagina de plată Orboni, iar banii ajung direct în portofelele dumneavoastră — Orboni nu îi deține niciodată. Criptomonedele apar la finalizarea comenzii imediat ce este salvată o cheie secretă.',
+        'secret-key' => 'Cheie secretă',
+        'secret-key-info' => 'Din panoul Orboni, Dezvoltatori → Chei API: sk_test_… pentru teste, sk_live_… pentru plăți reale.',
+        'webhook-secret' => 'Secret de semnare pentru webhook',
+        'webhook-secret-info' => 'Valoarea whsec_… a endpointului pe care îl adăugați în panoul Orboni cu adresa de mai jos.',
+        'webhook-address' => 'Adresa webhook',
+        'webhook-address-info' => 'Adăugați-o ca endpoint în panoul Orboni, la Dezvoltatori → Webhook-uri, cu evenimentele checkout.session.*. În plus, planificatorul Laravel (php artisan schedule:run în cron) verifică plățile la fiecare zece minute, pentru cazul în care un webhook se pierde.',
+        'unpaid-hours' => 'Anularea comenzilor neplătite după (ore)',
+        'unpaid-hours-info' => 'O comandă a cărei pagină de plată a expirat fără nicio plată este anulată după acest număr de ore, iar stocul revine. Cu 0, comanda rămâne „În așteptarea plății” până când o anulați dumneavoastră.',
+        'unsupported' => 'Criptomonedele nu sunt oferite la finalizarea comenzii: este nevoie de Bagisto :needed sau o versiune mai nouă, iar acest magazin rulează :version.',
+        'saved' => 'Salvat — lăsați gol pentru a-l păstra',
+        'bad-secret-key' => 'Aceasta nu este o cheie secretă Orboni: cheia începe cu sk_test_ sau sk_live_.',
+        'bad-webhook-secret' => 'Acesta nu este un secret de semnare pentru webhook: secretul începe cu whsec_.',
+    ],
+
+    'errors' => [
+        'unavailable' => 'Plata cu criptomonede nu este disponibilă momentan. Încercați din nou peste un minut sau alegeți altă metodă de plată.',
+        'busy' => 'Comanda dumneavoastră este în curs de plasare. Așteptați puțin și încercați din nou.',
+        'currency' => 'Plata cu criptomonede nu acceptă moneda :currency. Alegeți altă metodă de plată.',
+        'minimum' => 'Totalul comenzii este sub minimul unei plăți cu criptomonede (echivalentul a $1). Alegeți altă metodă de plată.',
+        'cancelled' => 'Plata cu criptomonede a fost anulată, iar odată cu ea și comanda. Plasați din nou comanda pentru a plăti cu criptomonede sau alegeți altă metodă de plată.',
+    ],
+
+    'notes' => [
+        'sent' => 'Cumpărătorul a fost trimis la pagina de plată Orboni (sesiunea :session).',
+        'no-page' => 'Orboni nu a oferit o pagină de plată pentru această comandă; comanda este anulată, iar coșul cumpărătorului a fost restaurat.',
+        'processing' => 'Orboni: o plată cu criptomonede este în blockchain și așteaptă confirmări. Comanda avansează singură după ce plata devine definitivă.',
+        'held' => 'Orboni: banii sunt în portofelul dumneavoastră, dar sunt reținuți până îi verificați în panoul Orboni (motiv: :reason). Acceptați plata acolo, iar comanda va fi plătită.',
+        'partly' => 'Orboni: plătită parțial până acum, :received din :due. Pagina de plată îi cere cumpărătorului restul.',
+        'partly-closed' => 'Orboni: pagina de plată s-a închis cu plata parțială; în portofelul dumneavoastră au ajuns :received din :due. Rezolvați situația cu cumpărătorul (trimiteți banii înapoi sau cereți diferența); Orboni nu va finaliza această comandă.',
+        'expired' => 'Orboni: pagina de plată a expirat fără nicio plată. Dacă nu sosește nicio plată, comanda va fi anulată după :hours h.',
+        'expired-kept' => 'Orboni: pagina de plată a expirat fără nicio plată. Comanda rămâne „În așteptarea plății” până când o anulați.',
+        'dropped' => 'Orboni: plata văzută în blockchain nu a mai sosit; pagina de plată o așteaptă din nou.',
+        'paid-with' => 'Plătit cu :amount :coin în rețeaua :network (:received) prin Orboni, sesiunea :session.',
+        'paid' => 'Plătit: :received prin Orboni, sesiunea :session.',
+        'test' => '(plată de test)',
+        'late' => 'Plata a sosit după expirarea paginii de plată.',
+        'paid-after-cancel' => 'Orboni: această comandă a fost anulată, apoi a fost plătită. :payment Plasați o comandă nouă pentru cumpărător sau trimiteți banii înapoi din portofelul dumneavoastră.',
+        'total-changed' => 'Orboni a finalizat o plată de :asked, dar totalul acestei comenzi este :total. Verificați comanda înainte de a o expedia; nu este marcată ca plătită.',
+        'reversed' => 'Orboni: banii cu care a fost plătită această comandă au dispărut din blockchain (încă luați în calcul: :received). Nu expediați până când panoul Orboni nu o arată din nou ca plătită.',
+        'extra' => 'Orboni: după plata acestei comenzi au mai sosit bani (în total :received). Trimiteți diferența înapoi din portofelul dumneavoastră dacă cumpărătorul o cere.',
+        'paid-twice' => 'Orboni: această comandă a fost plătită din nou, în sesiunea :session (:received). Trimiteți a doua plată înapoi din portofelul dumneavoastră.',
+        'cancelled-by-buyer' => 'Cumpărătorul a părăsit pagina de plată Orboni fără să plătească; comanda este anulată, iar coșul său a fost restaurat.',
+        'cancelled-unpaid' => 'Orboni: la :hours h după expirarea paginii de plată nu se plătise nimic; comanda este anulată.',
+    ],
+];

@@ -1,0 +1,55 @@
+<?php
+
+return [
+    'title' => 'Cryptomonnaies (USDT, USDC, BTC, ETH, etc.)',
+    'description' => 'Vous paierez à la page suivante : choisissez une cryptomonnaie et un réseau, puis envoyez le montant indiqué depuis n’importe quel portefeuille ou plateforme d’échange.',
+    'order-at' => 'Commande :number chez :store',
+
+    'admin' => [
+        'name' => 'Orboni (crypto)',
+        'info' => 'Paiements en cryptomonnaies via Orboni : les acheteurs paient en USDT, USDC, BTC, ETH et d’autres cryptomonnaies sur la page de paiement d’Orboni, et l’argent arrive directement dans vos propres portefeuilles — Orboni ne le détient jamais. La crypto est proposée lors de la commande dès qu’une clé secrète est enregistrée.',
+        'secret-key' => 'Clé secrète',
+        'secret-key-info' => 'Dans le tableau de bord Orboni, Développeurs → Clés API : sk_test_… pour essayer, sk_live_… pour les paiements réels.',
+        'webhook-secret' => 'Secret de signature du webhook',
+        'webhook-secret-info' => 'Le whsec_… du point de terminaison que vous ajoutez dans le tableau de bord Orboni avec l’adresse ci-dessous.',
+        'webhook-address' => 'Adresse du webhook',
+        'webhook-address-info' => 'Ajoutez-la comme point de terminaison dans le tableau de bord Orboni, sous Développeurs → Webhooks, avec les événements checkout.session.*. Les paiements sont aussi revérifiés toutes les dix minutes par le planificateur de Laravel (php artisan schedule:run dans votre cron), au cas où un webhook se perdrait.',
+        'unpaid-hours' => 'Annuler les commandes impayées après (heures)',
+        'unpaid-hours-info' => 'Une commande dont la page de paiement a expiré sans aucun paiement est annulée ce nombre d’heures plus tard, et son stock est remis en vente. Avec 0, elle reste au statut « Paiement en attente » jusqu’à ce que vous l’annuliez.',
+        'unsupported' => 'La crypto n’est pas proposée lors de la commande : il faut Bagisto :needed ou une version ultérieure, et cette boutique utilise la version :version.',
+        'saved' => 'Enregistré — laissez vide pour conserver la valeur actuelle',
+        'bad-secret-key' => 'Ce n’est pas une clé secrète Orboni : elle commence par sk_test_ ou sk_live_.',
+        'bad-webhook-secret' => 'Ce n’est pas un secret de signature de webhook : il commence par whsec_.',
+    ],
+
+    'errors' => [
+        'unavailable' => 'Le paiement en cryptomonnaie n’est pas disponible pour le moment. Veuillez réessayer dans une minute ou choisir un autre moyen de paiement.',
+        'busy' => 'Votre commande est en cours d’enregistrement. Veuillez patienter un instant, puis réessayer.',
+        'currency' => 'Le paiement en cryptomonnaie n’est pas disponible pour la devise :currency. Veuillez choisir un autre moyen de paiement.',
+        'minimum' => 'Le montant de la commande est inférieur au minimum d’un paiement en cryptomonnaie (l’équivalent de 1 $ US). Veuillez choisir un autre moyen de paiement.',
+        'cancelled' => 'Le paiement en cryptomonnaie a été annulé, et la commande avec lui. Passez à nouveau la commande pour payer en cryptomonnaie, ou choisissez un autre moyen de paiement.',
+    ],
+
+    'notes' => [
+        'sent' => 'Acheteur redirigé vers la page de paiement Orboni (session :session).',
+        'no-page' => 'Orboni n’a fourni aucune page de paiement pour cette commande ; elle est annulée et le panier de l’acheteur est rétabli.',
+        'processing' => 'Orboni : un paiement en cryptomonnaie est sur la blockchain et attend des confirmations. La commande sera traitée automatiquement une fois le paiement définitif.',
+        'held' => 'Orboni : l’argent est dans votre portefeuille, mais retenu pour vérification de votre part dans le tableau de bord Orboni (motif : :reason). Acceptez-le là-bas, et cette commande sera réglée.',
+        'partly' => 'Orboni : paiement partiel pour l’instant, :received sur :due. La page de paiement demande le reste à l’acheteur.',
+        'partly-closed' => 'Orboni : la page de paiement s’est fermée sur un paiement partiel ; votre portefeuille a reçu :received sur :due. Réglez la situation avec l’acheteur (remboursez-le ou demandez-lui la différence) ; Orboni ne finalisera pas cette commande.',
+        'expired' => 'Orboni : la page de paiement a expiré sans aucun paiement. La commande sera annulée dans :hours h si aucun paiement n’arrive d’ici là.',
+        'expired-kept' => 'Orboni : la page de paiement a expiré sans aucun paiement. La commande reste au statut « Paiement en attente » jusqu’à ce que vous l’annuliez.',
+        'dropped' => 'Orboni : le paiement repéré sur la blockchain n’est pas arrivé ; la page de paiement l’attend de nouveau.',
+        'paid-with' => 'Payé en :amount :coin sur le réseau :network (:received) via Orboni, session :session.',
+        'paid' => 'Paiement de :received reçu via Orboni, session :session.',
+        'test' => '(paiement de test)',
+        'late' => 'Reçu après l’expiration de la page de paiement.',
+        'paid-after-cancel' => 'Orboni : cette commande a été annulée, puis payée. :payment Créez une nouvelle commande pour l’acheteur, ou renvoyez-lui l’argent depuis votre portefeuille.',
+        'total-changed' => 'Orboni a finalisé un paiement de :asked, mais le total de cette commande est de :total. Vérifiez la commande avant de l’expédier ; elle n’est pas marquée comme payée.',
+        'reversed' => 'Orboni : des fonds ayant payé cette commande ont disparu de la blockchain (toujours comptés : :received). N’expédiez rien tant que le tableau de bord Orboni ne l’affiche pas de nouveau comme payée.',
+        'extra' => 'Orboni : un montant supplémentaire est arrivé après le paiement de cette commande (:received au total). Renvoyez la différence depuis votre portefeuille si l’acheteur le demande.',
+        'paid-twice' => 'Orboni : cette commande a été payée une deuxième fois, par la session :session (:received). Renvoyez ce second paiement depuis votre portefeuille.',
+        'cancelled-by-buyer' => 'L’acheteur a quitté la page de paiement Orboni sans payer ; la commande est annulée et son panier est rétabli.',
+        'cancelled-unpaid' => 'Orboni : rien n’a été payé :hours h après l’expiration de la page de paiement ; la commande est annulée.',
+    ],
+];
